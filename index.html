@@ -766,7 +766,7 @@ Agora: DATA_ATUAL
 FICHEIROS`;
   return `${topo('Siri', 'Atalhos')}
   <section class="card md">
-    <p>Dois atalhos na app <b>Atalhos</b> do iPhone: <b>"Ei Siri, anota no hub"</b> e <b>"Ei Siri, pergunta ao hub"</b>. Onde aparece ${v('assim')} é uma variável: toca no sítio e escolhe-a na barra por cima do teclado (o nome pode variar um pouco).</p>
+    <p>Dois atalhos na app <b>Atalhos</b> do iPhone: <b>"Ei Siri, captar no cérebro"</b> e <b>"Ei Siri, pergunta ao cérebro"</b>. Onde aparece ${v('assim')} é uma variável: toca no sítio e escolhe-a na barra por cima do teclado (o nome pode variar um pouco).</p>
   </section>
   <section class="card md"><h2>Antes: duas chaves só para a Siri</h2>
     <ol class="passos">
@@ -775,31 +775,31 @@ FICHEIROS`;
       <li>Assim, se perderes o telemóvel, apagas só estas duas. Não as envies a ninguém (nem ao Claude).</li>
     </ol></section>
 
-  <section class="card md"><h2>Atalho 1 · Anota no hub</h2>
+  <section class="card md"><h2>Atalho 1 · Captar no cérebro</h2>
     <ol class="passos">
-      <li>Atalhos → <b>+</b> → nome do atalho: <b>Anota no hub</b>.</li>
+      <li>Atalhos → <b>+</b> → nome do atalho: <b>Captar no cérebro</b>.</li>
       <li>Ação <b>Pedir entrada</b>: tipo Texto, pergunta <b>O que queres anotar?</b></li>
       <li>Ação <b>Formatar data</b>: Data atual → Formato da data <b>Personalizado</b>:${cp('yyyy-MM-dd-HHmmss')}</li>
-      <li>Ação <b>Texto</b> (põe as variáveis nos sítios certos):${cp('---\ntipo: captura\nenviado: DATA\norigem: siri\n---\n\nENTRADA')}Troca <code>DATA</code> por ${v('Data formatada')} e <code>ENTRADA</code> por ${v('Entrada fornecida')}.</li>
+      <li>Ação <b>Texto</b> (põe as variáveis nos sítios certos):${cp('---\ntipo: captura\nenviado: DATA\norigem: siri\n---\n\nENTRADA')}Troca <code>DATA</code> por ${v('Data formatada')} e <code>ENTRADA</code> por ${v('Entrada inserida')}.</li>
       <li>Ação <b>Codificar em Base64</b> com o ${v('Texto')}. Toca na seta e põe <b>Quebras de linha: Nenhuma</b>.</li>
       <li>Ação <b>Obter conteúdo do URL</b>. URL (no fim acrescenta ${v('Data formatada')} e depois <code>.md</code>):${cp(base + 'raw/hub/captura-')}
         Toca na seta: Método <b>PUT</b>. Cabeçalhos:
         ${cp('Authorization')}${cp('Bearer CHAVE_GITHUB_DA_SIRI')}${cp('Accept')}${cp('application/vnd.github+json')}
         Corpo do pedido <b>JSON</b>, dois campos de texto: <code>message</code> = <code>Siri: captura</code> e <code>content</code> = ${v('Texto codificado em Base64')}.</li>
       <li>Ação <b>Obter valor do dicionário</b>: valor da chave <code>content</code> em ${v('Conteúdo do URL')}.</li>
-      <li>Ação <b>Se</b> ${v('Valor do dicionário')} <b>tem qualquer valor</b> → <b>Mostrar resultado</b> <code>Anotado.</code> · <b>Caso contrário</b> → <b>Mostrar resultado</b> <code>Não consegui anotar.</code></li>
+      <li>Ação <b>Se</b> ${v('Valor do dicionário')} <b>tem qualquer valor</b> → <b>Mostrar conteúdo</b> <code>Anotado.</code> · <b>Caso contrário</b> → <b>Mostrar conteúdo</b> <code>Não consegui anotar.</code></li>
     </ol></section>
 
-  <section class="card md"><h2>Atalho 2 · Pergunta ao hub</h2>
+  <section class="card md"><h2>Atalho 2 · Pergunta ao cérebro</h2>
     <ol class="passos">
-      <li>Atalhos → <b>+</b> → nome: <b>Pergunta ao hub</b>.</li>
+      <li>Atalhos → <b>+</b> → nome: <b>Pergunta ao cérebro</b>.</li>
       <li>Ação <b>Pedir entrada</b>: tipo Texto, pergunta <b>O que queres saber?</b></li>
       <li>Ação <b>Lista</b> com estes 7 itens (um por linha):${cp('memoria/agora.md\nmemoria/hoje.md\ndados/agenda.json\nwiki/escola/horario.md\ndados/escola.json\nwiki/escola/entregas.md\ndados/whoop/hoje.md')}</li>
       <li>Ação <b>Repetir com cada</b> item da ${v('Lista')}. Dentro da repetição:
         <ol>
-          <li><b>Obter conteúdo do URL</b>: o URL abaixo seguido de ${v('Item da repetição')}:${cp(base)}
+          <li><b>Obter conteúdo do URL</b>: o URL abaixo seguido de ${v('Repetir elemento')}:${cp(base)}
             Método <b>GET</b>. Cabeçalhos:${cp('Authorization')}${cp('Bearer CHAVE_GITHUB_DA_SIRI')}${cp('Accept')}${cp('application/vnd.github.raw+json')}</li>
-          <li><b>Texto</b>: <code>&lt;ficheiro caminho="</code>${v('Item da repetição')}<code>"&gt;</code>, nova linha, ${v('Conteúdo do URL')}, nova linha, <code>&lt;/ficheiro&gt;</code>.</li>
+          <li><b>Texto</b>: <code>&lt;ficheiro caminho="</code>${v('Repetir elemento')}<code>"&gt;</code>, nova linha, ${v('Conteúdo do URL')}, nova linha, <code>&lt;/ficheiro&gt;</code>.</li>
         </ol></li>
       <li>Depois da repetição: ação <b>Combinar texto</b> com ${v('Resultados da repetição')}, separador <b>Nova linha</b>.</li>
       <li>Ação <b>Texto</b> com as instruções:${cp(prompt)}Troca <code>DATA_ATUAL</code> por ${v('Data atual')} (formato com dia da semana e hora) e <code>FICHEIROS</code> por ${v('Texto combinado')}.</li>
@@ -812,21 +812,20 @@ FICHEIROS`;
           <li><code>fallbacks</code> · Texto · <code>default</code></li>
           <li><code>system</code> · Texto · ${v('Texto')} (o das instruções)</li>
           <li><code>output_config</code> · Dicionário → dentro: <code>effort</code> · Texto · <code>low</code></li>
-          <li><code>messages</code> · Matriz → 1 item do tipo Dicionário → dentro: <code>role</code> · Texto · <code>user</code> e <code>content</code> · Texto · ${v('Entrada fornecida')}</li>
+          <li><code>messages</code> · Matriz → 1 item do tipo Dicionário → dentro: <code>role</code> · Texto · <code>user</code> e <code>content</code> · Texto · ${v('Entrada inserida')}</li>
         </ul></li>
       <li>Ação <b>Obter valor do dicionário</b>: chave <code>content</code> em ${v('Conteúdo do URL')}.</li>
       <li>Ação <b>Repetir com cada</b> item do ${v('Valor do dicionário')}. Dentro:
         <ol>
-          <li><b>Obter valor do dicionário</b>: chave <code>type</code> em ${v('Item da repetição')}.</li>
-          <li><b>Se</b> ${v('Valor do dicionário')} <b>é</b> <code>text</code> → <b>Obter valor do dicionário</b>: chave <code>text</code> em ${v('Item da repetição')}.</li>
+          <li><b>Obter valor do dicionário</b>: chave <code>text</code> em ${v('Repetir elemento')}. Só o bloco da resposta tem <code>text</code>; os outros ficam vazios, por isso não é preciso nenhum <b>Se</b>.</li>
         </ol></li>
       <li>Depois: <b>Combinar texto</b> com ${v('Resultados da repetição')}, separador <b>Espaço</b>.</li>
-      <li><b>Se</b> ${v('Texto combinado')} <b>tem qualquer valor</b> → <b>Mostrar resultado</b> ${v('Texto combinado')} · <b>Caso contrário</b> → <b>Mostrar resultado</b> <code>Não consegui responder. Abre o hub.</code></li>
+      <li><b>Se</b> ${v('Texto combinado')} <b>tem qualquer valor</b> → <b>Mostrar conteúdo</b> ${v('Texto combinado')} · <b>Caso contrário</b> → <b>Mostrar conteúdo</b> <code>Não consegui responder. Abre o hub.</code></li>
     </ol>
-    <p class="sub">Pela Siri, o "Mostrar resultado" é lido em voz alta. Cada pergunta custa uns 2 cêntimos.</p></section>
+    <p class="sub">Pela Siri, o "Mostrar conteúdo" é lido em voz alta. Cada pergunta custa uns 2 cêntimos.</p></section>
 
   <section class="card md"><h2>Experimentar</h2>
-    <p>Diz <b>"Ei Siri, anota no hub"</b> ou <b>"Ei Siri, pergunta ao hub"</b>. Da primeira vez, o iPhone pergunta se deixa o atalho ligar-se ao GitHub e à Anthropic: diz que sim (<b>Permitir sempre</b>).</p></section>
+    <p>Diz <b>"Ei Siri, captar no cérebro"</b> ou <b>"Ei Siri, pergunta ao cérebro"</b>. Da primeira vez, o iPhone pergunta se deixa o atalho ligar-se ao GitHub e à Anthropic: diz que sim (<b>Permitir sempre</b>).</p></section>
   ${rodape()}`;
 }
 
