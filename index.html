@@ -794,15 +794,9 @@ FICHEIROS`;
     <ol class="passos">
       <li>Atalhos → <b>+</b> → nome: <b>Pergunta ao cérebro</b>.</li>
       <li>Ação <b>Pedir entrada</b>: tipo Texto, pergunta <b>O que queres saber?</b></li>
-      <li>Ação <b>Lista</b> com estes 7 itens (um por linha):${cp('memoria/agora.md\nmemoria/hoje.md\ndados/agenda.json\nwiki/escola/horario.md\ndados/escola.json\nwiki/escola/entregas.md\ndados/whoop/hoje.md')}</li>
-      <li>Ação <b>Repetir com cada</b> item da ${v('Lista')}. Dentro da repetição:
-        <ol>
-          <li><b>Obter conteúdo do URL</b>: o URL abaixo seguido de ${v('Repetir elemento')}:${cp(base)}
-            Método <b>GET</b>. Cabeçalhos:${cp('Authorization')}${cp('Bearer CHAVE_GITHUB_DA_SIRI')}${cp('Accept')}${cp('application/vnd.github.raw+json')}</li>
-          <li><b>Texto</b>: <code>&lt;ficheiro caminho="</code>${v('Repetir elemento')}<code>"&gt;</code>, nova linha, ${v('Conteúdo do URL')}, nova linha, <code>&lt;/ficheiro&gt;</code>.</li>
-        </ol></li>
-      <li>Depois da repetição: ação <b>Combinar texto</b> com ${v('Resultados da repetição')}, separador <b>Nova linha</b>.</li>
-      <li>Ação <b>Texto</b> com as instruções:${cp(prompt)}Troca <code>DATA_ATUAL</code> por ${v('Data atual')} (formato com dia da semana e hora) e <code>FICHEIROS</code> por ${v('Texto combinado')}.</li>
+      <li>Ação <b>Obter conteúdo do URL</b> (um só pedido: o PC junta os ficheiros principais em <code>dados/siri.md</code>):${cp(base + 'dados/siri.md')}
+        Método <b>GET</b>. Cabeçalhos:${cp('Authorization')}${cp('Bearer CHAVE_GITHUB_DA_SIRI')}${cp('Accept')}${cp('application/vnd.github.raw+json')}</li>
+      <li>Ação <b>Texto</b> com as instruções:${cp(prompt)}Troca <code>DATA_ATUAL</code> por ${v('Data atual')} (formato com dia da semana e hora) e <code>FICHEIROS</code> por ${v('Conteúdo do URL')} (o do GitHub).</li>
       <li>Ação <b>Obter conteúdo do URL</b>:${cp('https://api.anthropic.com/v1/messages')}
         Método <b>POST</b>. Cabeçalhos:${cp('x-api-key')}${cp('CHAVE_ANTHROPIC_DA_SIRI')}${cp('anthropic-version')}${cp('2026-10-21')}${cp('anthropic-beta')}${cp('server-side-fallback-2026-07-01')}
         Corpo do pedido <b>JSON</b>, com estes campos:
@@ -820,9 +814,9 @@ FICHEIROS`;
           <li><b>Obter valor do dicionário</b>: chave <code>text</code> em ${v('Repetir elemento')}. Só o bloco da resposta tem <code>text</code>; os outros ficam vazios, por isso não é preciso nenhum <b>Se</b>.</li>
         </ol></li>
       <li>Depois: <b>Combinar texto</b> com ${v('Resultados da repetição')}, separador <b>Espaço</b>.</li>
-      <li>Ação <b>Mostrar conteúdo</b> com ${v('Texto combinado')} (o deste último Combinar texto). Não é preciso nenhum <b>Se</b>.</li>
+      <li>Ação <b>Parar e devolver</b> com ${v('Texto combinado')}: a Siri lê a resposta com a voz dela.</li>
     </ol>
-    <p class="sub">Pela Siri, o "Mostrar conteúdo" é lido em voz alta. Cada pergunta custa uns 2 cêntimos.</p></section>
+    <p class="sub">Cada pergunta custa uns 2 cêntimos.</p></section>
 
   <section class="card md"><h2>Experimentar</h2>
     <p>Diz <b>"Ei Siri, captar no cérebro"</b> ou <b>"Ei Siri, pergunta ao cérebro"</b>. Da primeira vez, o iPhone pergunta se deixa o atalho ligar-se ao GitHub e à Anthropic: diz que sim (<b>Permitir sempre</b>).</p></section>
