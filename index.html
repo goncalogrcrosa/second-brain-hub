@@ -13,9 +13,9 @@
 <style>
 :root{color-scheme:light dark;
   --ink:light-dark(#0b0b10,#f5f5f7);--muted:light-dark(rgba(11,11,16,.55),rgba(245,245,247,.55));
-  --glass:light-dark(rgba(255,255,255,.52),rgba(36,38,48,.48));--glass2:light-dark(rgba(255,255,255,.7),rgba(52,54,66,.6));
+  --glass:light-dark(rgba(255,255,255,.52),rgba(36,38,48,.48));--glass2:light-dark(rgba(255,255,255,.72),rgba(58,60,74,.6));
   --edge:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.12));--track:light-dark(rgba(11,11,16,.08),rgba(255,255,255,.1));
-  --acc:#0a84ff;--ok:#30d158;--mid:#ffb340;--bad:#ff453a;--sleep:#7d7aff;--hrv:#64d2ff;--strain:#0a84ff;--r:30px}
+  --acc:#0a84ff;--ok:#30d158;--mid:#ffb340;--bad:#ff453a;--sleep:#7d7aff;--hrv:#64d2ff;--r:28px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:light-dark(#dfe7ff,#05060d)}
 body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh;
@@ -26,85 +26,111 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;
     radial-gradient(45% 35% at 70% 85%,light-dark(#9ff0dd,#0d4a52) 0,transparent 70%),
     radial-gradient(40% 30% at 10% 75%,light-dark(#c9b8ff,#2b1f66) 0,transparent 70%),light-dark(#e9eefc,#05060d)}
 main{max-width:620px;margin:0 auto;padding:8px 16px}
-.top{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 6px 16px}
-h1{font-size:40px;line-height:1.02;margin:0;letter-spacing:-.03em;font-weight:800}
-.top small{display:block;color:var(--muted);font-size:17px;font-weight:600;margin-bottom:2px}
-.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-size:17px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:14px 6px 16px}
+h1{font-size:36px;line-height:1.04;margin:0;letter-spacing:-.03em;font-weight:800}
+.top small{display:block;color:var(--muted);font-size:16px;font-weight:600;margin-bottom:2px}
+.dot{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-size:17px;font-weight:700}
 .dot.off{color:var(--bad)}
-.card{position:relative;background:var(--glass);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);
-  border:1px solid var(--edge);border-radius:var(--r);padding:18px;margin-bottom:14px;
-  box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08)),0 10px 30px light-dark(rgba(40,60,120,.12),rgba(0,0,0,.4))}
-.card h2{font-size:15px;font-weight:700;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card h2 span{font-weight:600;font-size:13px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{position:relative;display:block;color:inherit;text-decoration:none;background:var(--glass);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);
+  border:1px solid var(--edge);border-radius:var(--r);padding:16px;margin-bottom:12px;
+  box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08)),0 10px 30px light-dark(rgba(40,60,120,.1),rgba(0,0,0,.4))}
+.card h2{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 span{font-weight:650;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.tap{cursor:pointer;transition:transform .15s,opacity .15s}.tap:active{transform:scale(.97);opacity:.85}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .grid2 .card{margin:0}
 .rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
-.ring{position:relative;width:100%;max-width:150px;margin:0 auto;aspect-ratio:1}
+.ring{position:relative;width:100%;max-width:116px;margin:0 auto;aspect-ratio:1}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-linecap:round}
 .ring .v{position:absolute;inset:0;display:grid;place-content:center;line-height:1}
-.ring .v b{font-size:30px;font-weight:800;letter-spacing:-.03em}
-.ring .v i{font-style:normal;font-size:13px;color:var(--muted);margin-top:4px;font-weight:600}
-.rl{font-weight:700;margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
-.chip{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge);white-space:nowrap}
-.big{font-size:22px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
-.now{display:flex;gap:14px;align-items:center}
-.now .ico{width:52px;height:52px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:26px;background:var(--glass2);border:1px solid var(--edge)}
-.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
-.sub{color:var(--muted);font-size:14px;font-weight:600}
-.tl{list-style:none;margin:0;padding:0;position:relative}
-.tl li{display:flex;gap:12px;align-items:center;padding:9px 0}
-.tl time{flex:none;width:50px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.tl .pill{flex:1;padding:10px 14px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);font-weight:600;font-size:15px;border-left:4px solid var(--c,var(--acc))}
+.ring .v b{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.ring .v i{font-style:normal;font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+.rl{font-weight:700;font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
+.chip{font-size:12px;font-weight:650;padding:4px 9px;border-radius:999px;background:var(--glass2);border:1px solid var(--edge);white-space:nowrap}
+.big{font-size:20px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+.bar{height:6px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.sub{color:var(--muted);font-size:13px;font-weight:600}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:10px;align-items:center;padding:5px 0}
+.tl time{flex:none;width:46px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.tl .pill{flex:1;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 12px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge);font-weight:600;font-size:15px;border-left:4px solid var(--c,var(--acc))}
 .tl li.past{opacity:.4}.tl li.cur .pill{box-shadow:0 0 0 2px var(--c,var(--acc))}
-.task{display:flex;gap:12px;align-items:center;padding:8px 0}
-.task .ck{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--c,var(--acc))}
-.task b{font-weight:650}.task .sub{margin-left:auto;white-space:nowrap}
-.bars{display:flex;align-items:flex-end;gap:5px;height:120px;position:relative}
-.bars i{flex:1;border-radius:99px;min-height:6px}
-.bars .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--muted);opacity:.5}
-.lbls{display:flex;gap:5px;font-size:11px;color:var(--muted);margin-top:6px;font-weight:600}.lbls span{flex:1;text-align:center}
-.stack{display:flex;height:22px;border-radius:99px;overflow:hidden;gap:3px}.stack i{display:block}
-.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;font-weight:600}.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
-svg.line{width:100%;height:110px;overflow:visible}
-.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.kpi span{font-size:13px;color:var(--muted);font-weight:600}
-.days{display:grid;gap:10px}
-.day h3{margin:0 0 6px;font-size:15px}.day.hoje h3{color:var(--acc)}
-.due{display:flex;gap:12px;align-items:center;padding:8px 0}
-.due .n{width:50px;height:50px;flex:none;border-radius:16px;display:grid;place-content:center;text-align:center;line-height:1;background:var(--glass2);border:1px solid var(--edge)}
-.due .n b{font-size:20px}.due .n i{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
-.due.late .n{color:var(--bad)}
-details summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:15px;list-style:none}
+.sala{font-size:12px;font-weight:750;padding:3px 8px;border-radius:999px;background:var(--c,var(--acc));color:#fff;white-space:nowrap}
+.task{display:flex;gap:12px;align-items:center;padding:7px 0}
+.ck{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--c,var(--acc));background:none;padding:0;min-height:0;display:grid;place-items:center;color:#fff;font-size:14px;cursor:pointer}
+.ck.on{background:var(--c,var(--acc))}
+.task .tx{flex:1;font-weight:600;cursor:pointer}.task.done .tx{text-decoration:line-through;opacity:.45}
+.task .sub{white-space:nowrap}
+.chart{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:3px;height:84px;position:relative}
+.bars i{flex:1;max-width:9px;margin:0 auto;border-radius:99px;min-height:4px;transition:opacity .15s}
+.chart.sel .bars i{opacity:.3}.chart.sel .bars i.on{opacity:1}
+.bars .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);opacity:.45;pointer-events:none}
+.lbls{display:flex;justify-content:space-between;gap:3px;font-size:10px;color:var(--muted);margin-top:5px;font-weight:600}.lbls span{flex:1;text-align:center}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px}.stack i{display:block}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12px;font-weight:600}.leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+svg.line{width:100%;height:84px;overflow:visible;display:block}
+.kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.kpi span{font-size:12px;color:var(--muted);font-weight:600}
+.day h3{margin:0 0 4px;font-size:14px}.day.hoje h3{color:var(--acc)}
+.due{display:flex;gap:12px;align-items:center;padding:6px 0}
+.n{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-content:center;text-align:center;line-height:1;background:var(--glass2);border:1px solid var(--edge)}
+.n b{font-size:18px}.n i{font-style:normal;font-size:10px;color:var(--muted);font-weight:650}
+.late .n{color:var(--bad)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);margin-bottom:12px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.seg a,.seg button{flex:1;text-align:center;padding:8px 6px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:650;font-size:14px;background:none;border:0;min-height:36px;cursor:pointer}
+.seg .on{background:var(--glass2);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{margin:0;border-top:4px solid var(--c)}
+.tile .nota{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tile .nm{font-weight:700;font-size:14px;margin-bottom:6px}
+.boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.box{text-align:center;padding:10px 4px;border-radius:18px;background:var(--glass2);border:1px solid var(--edge);cursor:pointer}
+.box b{display:block;font-size:22px;font-weight:800}.box span{font-size:11px;color:var(--muted);font-weight:650}
+.box.fin{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--track);cursor:pointer}.li:last-child{border:0}
+.li .g{margin-left:auto;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:14px;list-style:none}
 details .md{margin-top:8px;font-size:15px}.md p{margin:4px 0}.md ul{margin:4px 0;padding-left:20px}.md h4{margin:10px 0 4px}
 .wl{color:var(--acc)}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:13px 20px;min-height:48px;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:12px 18px;min-height:46px;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.sec,button.sec{background:var(--glass2);color:var(--ink);border:1px solid var(--edge)}
+button.del{background:none;color:var(--bad)}
 .wide{width:100%}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label{display:block;font-size:15px;font-weight:650;margin:14px 2px 6px}
-input,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:18px;padding:14px 16px}
+label{display:block;font-size:14px;font-weight:650;margin:12px 2px 6px}
+input,textarea,select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:12px 14px}
 textarea{min-height:160px;resize:vertical}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .msg{font-size:14px;margin:10px 2px 0;font-weight:600}
-.empty{color:var(--muted);font-weight:600;font-size:15px;margin:0}
+.empty{color:var(--muted);font-weight:600;font-size:14px;margin:0}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin:6px 0 0}
 .foot a{color:inherit}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:7px;
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .sb{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.sheet .sc{position:relative;width:100%;max-width:620px;margin:0 8px calc(8px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;border-radius:32px;padding:18px 18px 20px;background:var(--glass2)}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet .hd b{font-size:20px}
+.x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--track);color:var(--ink);font-size:16px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;
   background:var(--glass);backdrop-filter:blur(30px) saturate(2);-webkit-backdrop-filter:blur(30px) saturate(2);border-radius:999px;
   border:1px solid var(--edge);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1)),0 12px 34px rgba(0,0,0,.18);z-index:5}
-nav a{color:var(--ink);opacity:.6;width:56px;height:50px;border-radius:999px;display:grid;place-items:center}
-nav a svg{width:25px;height:25px}
+nav a{color:var(--ink);opacity:.6;width:54px;height:46px;border-radius:999px;display:grid;place-items:center}
+nav a svg{width:24px;height:24px}
 nav a.on{opacity:1;color:var(--acc);background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}
-.hidden{display:none}
+.hidden{display:none!important}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .35s cubic-bezier(.2,.8,.2,1) both}.ring circle.p{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
-  @keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}}}
+  .sheet .sc{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateY(8px) scale(.985)}}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style>
 </head>
 <body>
 <main id="app"><div class="top"><h1>Hub</h1></div><p class="empty">A carregar…</p></main>
 <nav id="nav" class="hidden" aria-label="Separadores"></nav>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sb" data-fechar></div><div class="sc card" id="sheetC"></div></div>
 
 <script>
 {
@@ -114,6 +140,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const pad = n => String(n).padStart(2, '0');
 const hojeStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hora = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dm = ds => `${ds.slice(8, 10)}/${ds.slice(5, 7)}`;
 const diaDoFecho = () => { const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return hojeStr(d); };
 const store = {
   get(k, def) { try { const v = localStorage.getItem('hub.' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
@@ -129,10 +156,13 @@ const fmtQuando = iso => {
   if (hojeStr(d) === hojeStr()) return `hoje ${hora(d)}`;
   return `${d.getDate()}/${d.getMonth()+1} ${hora(d)}`;
 };
-const dur = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? pad(min % 60) : ''}`;
+const dur = min => min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)}h${Math.round(min % 60) ? pad(Math.round(min % 60)) : ''}`;
 const hm = h => `${Math.floor(h)}h${pad(Math.round((h % 1) * 60))}`;
 const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 const DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const dsem = ds => DS[new Date(ds.slice(0, 10) + 'T12:00').getDay()];
+const nota1 = v => v == null || v === '' ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+const lerNota = s => { s = String(s || '').trim().replace(',', '.'); if (!s) return null; const pct = s.endsWith('%'); const v = parseFloat(s); if (isNaN(v)) return null; return pct ? v / 5 : v > 20 ? v / 10 : v; };
 
 // ---------- GitHub ----------
 const cfg = () => store.get('cfg', null);
@@ -145,7 +175,7 @@ async function gh(path, opts = {}) {
     cache: 'no-store'
   });
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error(r.status === 401 ? 'chave inválida ou expirada' : `GitHub respondeu ${r.status}`);
+  if (!r.ok) { const e = new Error(r.status === 401 ? 'chave inválida ou expirada' : r.status === 409 ? 'conflito' : `GitHub respondeu ${r.status}`); e.status = r.status; throw e; }
   return opts.raw ? r.text() : r.json();
 }
 const lerFicheiro = p => gh(`/contents/${encodeURI(p)}`, { raw: true });
@@ -156,9 +186,21 @@ function b64(txt) {
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
+const deB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
 async function escrever(p, txt, msg) {
   const atual = await gh(`/contents/${encodeURI(p)}`);
   return gh(`/contents/${encodeURI(p)}`, { method: 'PUT', body: JSON.stringify({ message: msg, content: b64(txt), ...(atual && atual.sha ? { sha: atual.sha } : {}) }) });
+}
+// Lê o JSON mais recente, aplica a alteração e grava (tenta 2x se houver conflito)
+async function alterarJSON(p, mudar, msg) {
+  for (let t = 0; t < 2; t++) {
+    const atual = await gh(`/contents/${encodeURI(p)}`);
+    const obj = atual ? JSON.parse(deB64(atual.content)) : {};
+    mudar(obj); obj.atualizado = new Date().toISOString().slice(0, 19);
+    const txt = JSON.stringify(obj, null, 2) + '\n';
+    try { await gh(`/contents/${encodeURI(p)}`, { method: 'PUT', body: JSON.stringify({ message: msg, content: b64(txt), ...(atual ? { sha: atual.sha } : {}) }) }); return txt; }
+    catch (e) { if (e.status !== 409 || t) throw e; }
+  }
 }
 
 // ---------- texto ----------
@@ -189,7 +231,7 @@ function csv(t) {
 
 // ---------- dados ----------
 const FICH = {
-  checkin: 'memoria/hoje.md', whoop: 'dados/whoop/hoje.md', whoopEstado: 'dados/whoop/estado.md', agenda: 'dados/agenda.json',
+  checkin: 'memoria/hoje.md', whoop: 'dados/whoop/hoje.md', whoopEstado: 'dados/whoop/estado.md', agenda: 'dados/agenda.json', escola: 'dados/escola.json',
   sono: 'dados/whoop/sono.csv', rec: 'dados/whoop/recuperacao.csv', treinos: 'dados/whoop/treinos.csv', ciclos: 'dados/whoop/ciclos.csv', corpo: 'dados/whoop/corpo.csv',
   entregas: 'wiki/escola/entregas.md', avisos: 'wiki/escola/avisos.md', semana: 'wiki/eu/semana-tipo.md', horario: 'wiki/escola/horario.md'
 };
@@ -205,11 +247,43 @@ async function carregar() {
   novo.carregado = new Date().toISOString();
   D = novo; store.set('cache', D);
 }
-const agenda = () => { try { return JSON.parse(D.agenda || '{}'); } catch { return {}; } };
-const eventos = () => (agenda().eventos || []).map(e => ({ ...e, ini: new Date(e.i), fim: new Date(e.f || e.i) })).filter(e => !isNaN(e.ini)).sort((a, b) => a.ini - b.ini);
+const json = t => { try { return JSON.parse(t || '{}'); } catch { return {}; } };
+const agenda = () => json(D.agenda);
+const escola = () => { const e = json(D.escola); e.disciplinas = e.disciplinas || []; e.avaliacoes = e.avaliacoes || []; e.periodos = e.periodos || []; return e; };
+const COR = { 'MAT-A': '#0a84ff', 'ECO-A': '#30b158', 'GEO-A': '#ff9f0a', 'POR': '#ff375f', 'ING': '#bf5af2', 'FIL': '#5e5ce6', 'EDF': '#00b8c4' };
+const corD = id => COR[id] || '#8e8e93';
+const nomeD = id => (escola().disciplinas.find(d => d.id === id) || {}).nome || id;
 const corCal = c => ({ escola: '#ff9f0a', rumo: '#7d7aff', feriado: '#ff375f', pessoal: '#0a84ff' })[c] || '#0a84ff';
+
+// Horário: lido da tabela de wiki/escola/horario.md
+function horario() {
+  const out = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  const linhas = (D.horario || '').split('\n').filter(l => /^\|/.test(l));
+  if (!linhas.length) return out;
+  const cab = linhas[0].split('|').slice(1, -1).map(s => s.trim());
+  const ND = { segunda: 1, 'terça': 2, terca: 2, quarta: 3, quinta: 4, sexta: 5 };
+  for (const l of linhas.slice(2)) {
+    const c = l.split('|').slice(1, -1).map(s => s.trim());
+    const m = (c[0] || '').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/); if (!m) continue;
+    c.slice(1).forEach((cel, i) => {
+      const dia = ND[(cab[i + 1] || '').toLowerCase()], a = cel.match(/^([A-ZÇ-]+)\s*(?:\(([^)]+)\))?/);
+      if (dia && a) out[dia].push({ disc: a[1], sala: a[2] || '', ini: `${pad(m[1])}:${m[2]}`, fim: `${pad(m[3])}:${m[4]}` });
+    });
+  }
+  return out;
+}
+const emPeriodo = ds => escola().periodos.some(p => ds >= p.ini && ds <= p.fim);
+const aulasDe = d => { const ds = hojeStr(d); return emPeriodo(ds) ? (horario()[d.getDay()] || []) : []; };
+function eventosDia(d) {
+  const ds = hojeStr(d);
+  const ev = (agenda().eventos || []).map(e => ({ ...e, ini: new Date(e.dia ? e.i + 'T00:00' : e.i), fim: new Date(e.dia ? e.i + 'T23:59' : (e.f || e.i)) })).filter(e => !isNaN(e.ini) && hojeStr(e.ini) === ds);
+  const aulas = aulasDe(d).map(a => ({ t: nomeD(a.disc), disc: a.disc, sala: a.sala, ini: new Date(`${ds}T${a.ini}`), fim: new Date(`${ds}T${a.fim}`), aula: true }));
+  return [...ev, ...aulas].sort((a, b) => a.ini - b.ini);
+}
+const proxEventos = () => { const o = []; for (let i = 0; i < 2; i++) { const d = new Date(); d.setDate(d.getDate() + i); o.push(...eventosDia(d)); } return o.filter(e => !e.dia); };
+const corEv = e => e.aula ? corD(e.disc) : corCal(e.c);
 const entregas = () => (D.entregas || '').split('## Feitas')[0].split('\n').filter(l => /^- \[ \]/.test(l))
-  .map(l => { const p = l.replace(/^- \[ \] /, '').split(' · '); return { quando: p[0] || '', disc: p[1] || '', tit: p[2] || '' }; })
+  .map(l => { const p = l.replace(/^- \[ \] /, '').split(' · '); return { quando: p[0] || '', disc: p[1] || '', tit: p[2] || '', id: (l.match(/id:(\S+)/) || [])[1] || '' }; })
   .sort((a, b) => a.quando.localeCompare(b.quando));
 const diasAte = ds => Math.round((new Date(ds.slice(0, 10) + 'T00:00') - new Date(hojeStr() + 'T00:00')) / 864e5);
 const zona = v => v >= 67 ? 'var(--ok)' : v >= 34 ? 'var(--mid)' : 'var(--bad)';
@@ -219,30 +293,75 @@ const prioridade = () => {
   const c = (D.checkin || '').match(/🎯 Prioridade:\s*(.+)/);
   return c && frontmatter(D.checkin).data === hojeStr() ? c[1].trim() : '';
 };
+const separar = t => t.split(/\s*[,;+]\s*|\s+e\s+(?=\S)/).map(s => s.trim()).filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1));
+const feitos = () => store.get('feitos-' + hojeStr(), []);
 
 // ---------- gráficos ----------
-function ring(pct, cor, centro, sub, w = 12) {
+let CH = [];  // dados de cada gráfico desta página, para o "deslizar"
+function ring(pct, cor, centro, sub, w = 9) {
   const r = 50 - w / 2 - 1, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
   return `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="${r}" cx="50" cy="50" stroke="var(--track)" stroke-width="${w}"/>
     <circle class="p" r="${r}" cx="50" cy="50" stroke="${cor}" stroke-width="${w}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}"/></svg>
     <div class="v"><b>${esc(centro)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</div></div>`;
 }
+// Cada gráfico regista as etiquetas exatas de cada ponto; o título mostra a do ponto tocado
+function grafico(titulo, resumo, corpo, txts) {
+  const id = CH.push({ txts, resumo }) - 1;
+  return `<section class="card"><h2>${esc(titulo)} <span data-r="${id}">${esc(resumo)}</span></h2><div class="chart" data-ch="${id}">${corpo}</div></section>`;
+}
 function barras(vals, { max, goal, cor, lbls }) {
   return `<div class="bars">${goal ? `<div class="goal" style="bottom:${goal / max * 100}%"></div>` : ''}
-    ${vals.map(v => `<i style="height:${Math.max(5, Math.min(100, v / max * 100))}%;background:${cor(v)}"></i>`).join('')}</div>
+    ${vals.map(v => `<i style="height:${Math.max(4, Math.min(100, v / max * 100))}%;background:${cor(v)}"></i>`).join('')}</div>
     <div class="lbls">${lbls.map(l => `<span>${esc(l)}</span>`).join('')}</div>`;
 }
-function linha(vals, cor) {
+function linha(vals, cor, lbls) {
   if (vals.length < 2) return '<p class="empty">Poucos dados.</p>';
-  const mn = Math.min(...vals) * .95, mx = Math.max(...vals) * 1.05, W = 300, H = 100;
-  const pts = vals.map((v, i) => [i / (vals.length - 1) * W, H - (v - mn) / (mx - mn || 1) * H]);
+  const mn = Math.min(...vals), mx = Math.max(...vals), pd = (mx - mn) * .15 || 1, W = 300, H = 84;
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * W, H - (v - mn + pd) / (mx - mn + 2 * pd) * H]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const last = pts[pts.length - 1];
+  const g = 'g' + CH.length;
   return `<svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".35"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
-    <path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#lg)"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="${cor}" vector-effect="non-scaling-stroke"/></svg>`;
+    <defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".28"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${g})"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <line class="cur" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/>
+    ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="0" fill="${cor}"/>`).join('')}</svg>
+    ${lbls ? `<div class="lbls">${lbls.map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}`;
 }
+function ligarGraficos() {
+  document.querySelectorAll('.chart').forEach(el => {
+    const meta = CH[+el.dataset.ch], tit = document.querySelector(`[data-r="${el.dataset.ch}"]`);
+    const n = meta.txts.length; if (!n) return;
+    const marcar = x => {
+      const r = el.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((x - r.left) / r.width * n)));
+      el.classList.add('sel');
+      el.querySelectorAll('.bars i').forEach((b, j) => b.classList.toggle('on', j === i));
+      const svg = el.querySelector('svg.line');
+      if (svg) { const cs = svg.querySelectorAll('circle'); cs.forEach((c, j) => c.setAttribute('r', j === i ? 4 : 0));
+        const cx = cs[i] && cs[i].getAttribute('cx'), l = svg.querySelector('.cur'); if (l) { l.setAttribute('x1', cx); l.setAttribute('x2', cx); l.setAttribute('opacity', '.6'); } }
+      if (tit) tit.textContent = meta.txts[i];
+    };
+    let ativo = false;
+    el.onpointerdown = e => { ativo = true; marcar(e.clientX); };
+    el.onpointermove = e => { if (ativo || e.pointerType === 'mouse') marcar(e.clientX); };
+    el.onpointerup = el.onpointercancel = () => { ativo = false; };
+    el.onpointerleave = e => { if (e.pointerType === 'mouse') limpar(); };
+    const limpar = () => { el.classList.remove('sel'); el.querySelectorAll('.bars i').forEach(b => b.classList.remove('on'));
+      const svg = el.querySelector('svg.line'); if (svg) { svg.querySelectorAll('circle').forEach(c => c.setAttribute('r', 0)); svg.querySelector('.cur').setAttribute('opacity', 0); }
+      if (tit) tit.textContent = meta.resumo; };
+    el.limpar = limpar;
+  });
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.chart')) document.querySelectorAll('.chart.sel').forEach(c => c.limpar && c.limpar()); });
+
+// ---------- folha (sheet) ----------
+function abrir(titulo, html, ligar) {
+  $('#sheetC').innerHTML = `<div class="hd"><b>${esc(titulo)}</b><button class="x" data-fechar aria-label="Fechar">✕</button></div>${html}`;
+  $('#sheet').classList.remove('hidden');
+  if (ligar) ligar();
+}
+const fechar = () => $('#sheet').classList.add('hidden');
+$('#sheet').addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fechar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
 
 // ---------- ecrãs ----------
 const ICON = {
@@ -253,64 +372,94 @@ const ICON = {
   captar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
 const VISTAS = [['hoje', 'Hoje'], ['saude', 'Saúde'], ['tempo', 'Tempo'], ['escola', 'Escola'], ['captar', 'Captar']];
+const SEC = { fecho: 'hoje', testes: 'escola', notas: 'escola' };
 
-const topo = (titulo, pequeno) => `<div class="top"><div>${pequeno ? `<small>${esc(pequeno)}</small>` : ''}<h1>${esc(titulo)}</h1></div>
-  <a class="dot${erroLig ? ' off' : ''}" href="#" id="recarregar" aria-label="${erroLig ? 'Sem ligação. Tentar outra vez' : 'Atualizar'}">${erroLig ? '!' : '↻'}</a></div>`;
+const topo = (titulo, pequeno, extra = '') => `<div class="top"><div>${pequeno ? `<small>${esc(pequeno)}</small>` : ''}<h1>${esc(titulo)}</h1></div>
+  ${extra}<a class="dot${erroLig ? ' off' : ''}" href="#" id="recarregar" aria-label="${erroLig ? 'Sem ligação. Tentar outra vez' : 'Atualizar'}">${erroLig ? '!' : '↻'}</a></div>`;
 const rodape = () => `<p class="foot">${erroLig ? `Sem ligação (${esc(erroLig)}) · <a href="#ligar">ligação</a> · ` : ''}GitHub ${esc(fmtQuando(D.carregado))}</p>`;
 
-function hojeWhoop() {
-  const s = csv(D.sono).filter(r => r.sesta === 'nao').pop(), r = csv(D.rec).pop(), c = csv(D.ciclos).pop();
-  return { s, r, c };
+let EV = [];  // eventos clicáveis da página
+const evLi = (e, n) => { const i = EV.push(e) - 1;
+  return `<li class="tap ${n && e.fim <= n ? 'past' : n && e.ini <= n ? 'cur' : ''}" style="--c:${corEv(e)}" data-ev="${i}"><time>${e.dia ? 'dia' : hora(e.ini)}</time>
+    <span class="pill"><span>${esc(e.t)}</span>${e.sala ? `<span class="sala">${esc(e.sala)}</span>` : ''}</span></li>`; };
+function abrirEvento(e) {
+  abrir(e.t, `<p class="big" style="margin:4px 0">${e.dia ? 'Dia inteiro' : `${hora(e.ini)} – ${hora(e.fim)}`}</p>
+    <p class="sub">${e.ini.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })}${e.dia ? '' : ' · ' + dur((e.fim - e.ini) / 6e4)}</p>
+    ${e.sala ? `<p><span class="sala" style="--c:${corD(e.disc)};font-size:15px;padding:6px 12px">Sala ${esc(e.sala)}</span></p>` : ''}
+    <p class="sub">${e.aula ? 'Horário escolar' : 'Calendário: ' + esc(e.c || '')}</p>
+    ${e.aula ? `<a class="btn sec wide" href="#disc-${esc(e.disc)}" data-fechar>Ver ${esc(e.disc)}</a>` : ''}`);
 }
 
 function cardAgora() {
-  const ev = eventos().filter(e => !e.dia), n = new Date();
+  const ev = proxEventos(), n = new Date();
   const cur = ev.find(e => e.ini <= n && e.fim > n), prox = ev.find(e => e.ini > n);
+  const sala = e => e.sala ? ` <span class="sala" style="--c:${corD(e.disc)}">${esc(e.sala)}</span>` : '';
   if (cur) {
-    const tot = cur.fim - cur.ini, pct = (n - cur.ini) / tot * 100, falta = Math.ceil((cur.fim - n) / 6e4);
-    return `<section class="card" id="agora"><h2>Agora <span>termina em ${dur(falta)}</span></h2>
-      <div class="big">${esc(cur.t)}</div><div class="bar"><i style="width:${pct}%;background:${corCal(cur.c)}"></i></div>
-      ${prox ? `<p class="sub" style="margin:10px 0 0">A seguir ${hora(prox.ini)} · ${esc(prox.t)}</p>` : ''}</section>`;
+    const i = EV.push(cur) - 1, pct = (n - cur.ini) / (cur.fim - cur.ini) * 100;
+    return `<section class="card tap" id="agora" data-ev="${i}"><h2>Agora <span>faltam ${dur(Math.ceil((cur.fim - n) / 6e4))}</span></h2>
+      <div class="big">${esc(cur.t)}${sala(cur)}</div><div class="bar"><i style="width:${pct}%;background:${corEv(cur)}"></i></div>
+      ${prox ? `<p class="sub" style="margin:8px 0 0">${hora(prox.ini)} · ${esc(prox.t)}</p>` : ''}</section>`;
   }
   if (prox) {
-    const falta = Math.round((prox.ini - n) / 6e4), hoje = hojeStr(prox.ini) === hojeStr();
-    return `<section class="card" id="agora"><h2>A seguir <span>${falta < 24 * 60 ? 'daqui a ' + dur(falta) : ''}</span></h2>
-      <div class="big">${esc(prox.t)}</div><p class="sub" style="margin:6px 0 0">${hoje ? 'Hoje' : DS[prox.ini.getDay()]} às ${hora(prox.ini)}</p></section>`;
+    const i = EV.push(prox) - 1, falta = Math.round((prox.ini - n) / 6e4);
+    return `<section class="card tap" id="agora" data-ev="${i}"><h2>A seguir <span>${falta < 24 * 60 ? 'daqui a ' + dur(falta) : ''}</span></h2>
+      <div class="big">${esc(prox.t)}${sala(prox)}</div><p class="sub" style="margin:6px 0 0">${hojeStr(prox.ini) === hojeStr() ? 'Hoje' : 'Amanhã'} às ${hora(prox.ini)}</p></section>`;
   }
   return '';
 }
 
 function vHoje() {
-  const n = new Date(), { s, r, c } = hojeWhoop(), hoje = hojeStr();
-  const sOk = s && s.data === hoje, rOk = r && r.data === hoje;
-  const sono = s ? +s.horas_dormidas : 0, need = s ? +s.horas_necessarias : 0;
-  const pri = prioridade();
-  const evHoje = eventos().filter(e => hojeStr(e.ini) === hoje);
-  const ent = entregas().filter(e => diasAte(e.quando) <= 3);
+  const n = new Date(), hoje = hojeStr();
+  const s = csv(D.sono).filter(r => r.sesta === 'nao').pop(), r = csv(D.rec).pop(), c = csv(D.ciclos).pop();
+  const sOk = s && s.data === hoje;
+  const pri = prioridade(), fe = feitos();
+  const evHoje = eventosDia(n);
+  const testes = escola().avaliacoes.filter(a => a.nota == null && a.data >= hoje && diasAte(a.data) <= 7);
   const tarefas = [
-    ...(pri ? [{ t: pri, s: 'prioridade', c: 'var(--acc)' }] : []),
-    ...ent.map(e => { const d = diasAte(e.quando); return { t: `${e.disc} · ${e.tit}`, s: d < 0 ? 'atrasado' : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `${d} dias`, c: d < 0 ? 'var(--bad)' : '#ff9f0a' }; }),
-    ...evHoje.filter(e => /📝|teste/i.test(e.t)).map(e => ({ t: e.t, s: hora(e.ini), c: '#ff9f0a' }))
+    ...(pri ? separar(pri).map((t, k) => ({ id: 'p' + k + t, t, s: k ? '' : 'prioridade', c: 'var(--acc)' })) : []),
+    ...entregas().filter(e => diasAte(e.quando) <= 3).map(e => { const d = diasAte(e.quando);
+      return { id: 'e' + (e.id || e.tit), t: `${e.disc} · ${e.tit}`, s: d < 0 ? 'atrasado' : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `${d} dias`, c: d < 0 ? 'var(--bad)' : corD(e.disc), ent: e }; }),
+    ...testes.map(a => { const d = diasAte(a.data); return { id: 't' + a.id, t: `📝 ${a.disc} · ${a.titulo || a.tipo}`, s: d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `${d} dias`, c: corD(a.disc), teste: a }; })
   ];
+  T = tarefas;
   const pend = D.pendentes || [], noite = n.getHours() >= 20 || n.getHours() < 4;
   return `
   ${topo(n.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }), n.toLocaleDateString('pt-PT', { weekday: 'long' }))}
-  <section class="card"><div class="rings">
-    <div>${ring(s ? +s.desempenho_pct : 0, 'var(--sleep)', s ? hm(sono) : '–', s ? `de ${hm(need)}` : '')}<div class="rl">Sono</div>
+  <a class="card tap" href="#saude"><div class="rings">
+    <div>${ring(s ? +s.desempenho_pct : 0, 'var(--sleep)', s ? hm(+s.horas_dormidas) : '–', s ? `de ${hm(+s.horas_necessarias)}` : '')}<div class="rl">Sono</div>
       <div class="chips">${s ? `<span class="chip">🛏 ${esc(s.deitar.slice(11))}</span><span class="chip">⏰ ${esc(s.acordar.slice(11))}</span>` : ''}</div></div>
-    <div>${ring(r ? +r.recuperacao_pct : 0, r ? zona(+r.recuperacao_pct) : 'var(--track)', r ? r.recuperacao_pct + '%' : '–', 'recuperação')}<div class="rl">Recuperação</div>
+    <div>${ring(r ? +r.recuperacao_pct : 0, r ? zona(+r.recuperacao_pct) : 'var(--track)', r ? r.recuperacao_pct + '%' : '–', '')}<div class="rl">Recuperação</div>
       <div class="chips">${r ? `<span class="chip">VFC ${Math.round(+r.vfc_ms)}</span><span class="chip">FC ${esc(r.fc_repouso)}</span>` : ''}${c ? `<span class="chip">⚡ ${(+c.esforco).toFixed(1)}</span>` : ''}</div></div>
-  </div>${sOk && rOk ? '' : `<p class="foot">Whoop: dados de ${esc((s || r || {}).data || '?')} · ainda sem a noite de hoje</p>`}</section>
+  </div>${sOk ? '' : `<p class="foot">Whoop de ${esc(s ? dm(s.data) : '?')} · ainda sem a noite de hoje</p>`}</a>
   ${cardAgora()}
-  <section class="card"><h2>Tarefas principais <span>${tarefas.length || ''}</span></h2>
-    ${tarefas.length ? tarefas.map(t => `<div class="task" style="--c:${t.c}"><span class="ck"></span><b>${esc(t.t)}</b><span class="sub">${esc(t.s)}</span></div>`).join('') : '<p class="empty">Nada marcado. Define a prioridade no fecho.</p>'}</section>
-  <section class="card"><h2>Hoje <span>${evHoje.length ? evHoje.length + ' eventos' : ''}</span></h2>
-    ${evHoje.length ? `<ul class="tl">${evHoje.map(e => `<li class="${e.fim <= n ? 'past' : e.ini <= n ? 'cur' : ''}" style="--c:${corCal(e.c)}"><time>${e.dia ? 'dia' : hora(e.ini)}</time><span class="pill">${esc(e.t)}</span></li>`).join('')}</ul>` : '<p class="empty">Sem eventos no calendário.</p>'}
+  <section class="card"><h2>Tarefas principais <span>${tarefas.filter(t => fe.includes(t.id)).length}/${tarefas.length}</span></h2>
+    ${tarefas.length ? tarefas.map((t, k) => { const ok = fe.includes(t.id);
+      return `<div class="task ${ok ? 'done' : ''}" style="--c:${t.c}"><button class="ck ${ok ? 'on' : ''}" data-ck="${k}" aria-label="Marcar ${esc(t.t)}">${ok ? '✓' : ''}</button>
+        <span class="tx" data-tk="${k}">${esc(t.t)}</span><span class="sub">${esc(t.s)}</span></div>`; }).join('') : '<p class="empty">Nada marcado. Define a prioridade no fecho.</p>'}</section>
+  <section class="card"><h2>Hoje <span>${evHoje.length || ''}</span></h2>
+    ${evHoje.length ? `<ul class="tl">${evHoje.map(e => evLi(e, n)).join('')}</ul>` : '<p class="empty">Dia livre.</p>'}
     <p class="foot">Calendário ${esc(fmtQuando(agenda().gerado))}</p></section>
-  <a class="btn ${noite ? '' : 'sec'} wide" href="#fecho">🌙 Fecho do dia</a>
+  <a class="btn ${noite ? '' : 'sec'} wide tap" href="#fecho">🌙 Fecho do dia</a>
   ${pend.length ? `<p class="foot" style="margin-top:12px">${pend.length} ${pend.length === 1 ? 'entrada' : 'entradas'} à espera do Claude</p>` : ''}
   ${rodape()}`;
 }
+let T = [];
+function abrirTarefa(t) {
+  if (t.ent) return abrir(t.ent.disc + ' · ' + t.ent.tit, `<p class="big">Entrega: ${esc(dsem(t.ent.quando))} ${esc(dm(t.ent.quando))} ${esc(t.ent.quando.slice(11, 16))}</p>
+    <p class="sub">Ao marcar como feita, o Claude passa-a para "Feitas" na próxima sessão.</p>
+    <div class="row"><button id="entOk">✓ Marcar como feita</button></div><p class="msg" id="entMsg"></p>`, () => {
+      $('#entOk').onclick = async () => {
+        $('#entOk').disabled = true; $('#entMsg').textContent = 'A guardar…';
+        const d = new Date(), id = `${hojeStr(d)}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+        try { await escrever(`raw/hub/captura-${id}.md`, `---\ntipo: captura\nenviado: ${hojeStr(d)} ${hora(d)}\norigem: hub\n---\n\nfeito ${t.ent.disc} ${t.ent.tit}${t.ent.id ? ' (id:' + t.ent.id + ')' : ''}\n`, `Hub: entrega feita ${t.ent.disc}`);
+          marcar(t.id, true); fechar(); mostrar(); }
+        catch (e) { $('#entOk').disabled = false; $('#entMsg').textContent = 'Não guardou: ' + e.message; }
+      };
+    });
+  if (t.teste) return location.hash = '#disc-' + t.teste.disc;
+  abrir('Prioridade', `<p class="big">${esc(t.t)}</p><p class="sub">Do teu fecho. Toca no círculo para a marcar como feita hoje.</p>`);
+}
+function marcar(id, sim) { const f = feitos().filter(x => x !== id); if (sim) f.push(id); store.set('feitos-' + hojeStr(), f); }
 
 function vSaude() {
   const sono = csv(D.sono).filter(r => r.sesta === 'nao' && r.horas_dormidas).slice(-14);
@@ -319,81 +468,180 @@ function vSaude() {
   const corpo = csv(D.corpo).pop();
   const s7 = media(sono.slice(-7).map(r => +r.horas_dormidas)), r7 = media(rec.slice(-7).map(r => +r.recuperacao_pct));
   const sem = new Date(); sem.setDate(sem.getDate() - 7);
-  const trSem = tr.filter(t => t.data >= hojeStr(sem)).length;
-  const dia = d => d.slice(8, 10);
+  const trSem = tr.filter(t => t.data >= hojeStr(sem));
+  const dia = d => d.slice(8, 10), dd = d => `${dsem(d)} ${dm(d)}`;
   const fases = ult ? [['Profundo', +ult.profundo_min, '#5e5ce6'], ['REM', +ult.rem_min, '#64d2ff'], ['Leve', +ult.leve_min, '#bf5af2'], ['Acordado', +ult.acordado_min, '#ff9f0a']] : [];
   const totF = fases.reduce((a, f) => a + f[1], 0) || 1;
-  const ut = tr[tr.length - 1];
-  const zonas = ut ? [1, 2, 3, 4, 5].map(z => +ut['zona' + z + '_min'] || 0) : [];
+  const ut = tr[tr.length - 1], zonas = ut ? [1, 2, 3, 4, 5].map(z => +ut['zona' + z + '_min'] || 0) : [];
+  const corS = v => v >= 7.5 ? 'var(--ok)' : v >= 6.5 ? 'var(--mid)' : 'var(--bad)';
+  TR = trSem;
   return `
   ${topo('Saúde', 'Whoop')}
-  <div class="grid2" style="margin-bottom:14px">
+  <div class="grid2">
     <section class="card">${ring(s7 / 8 * 100, 'var(--sleep)', sono.length ? hm(s7) : '–', 'média 7 d')}<div class="rl" style="text-align:center">Sono</div></section>
     <section class="card">${ring(r7, zona(r7), rec.length ? Math.round(r7) + '%' : '–', 'média 7 d')}<div class="rl" style="text-align:center">Recuperação</div></section>
   </div>
-  <section class="card"><h2>Sono · 14 noites <span>meta 8h</span></h2>
-    ${sono.length ? barras(sono.map(r => +r.horas_dormidas), { max: 10, goal: 8, cor: v => v >= 7.5 ? 'var(--ok)' : v >= 6.5 ? 'var(--mid)' : 'var(--bad)', lbls: sono.map(r => dia(r.data)) }) : '<p class="empty">Sem dados.</p>'}</section>
-  ${ult ? `<section class="card"><h2>Fases do sono <span>${esc(ult.data.slice(8, 10))}/${esc(ult.data.slice(5, 7))}</span></h2>
+  ${sono.length ? grafico('Sono', 'meta 8h', barras(sono.map(r => +r.horas_dormidas), { max: 10, goal: 8, cor: corS, lbls: sono.map(r => dia(r.data)) }),
+      sono.map(r => `${dd(r.data)} · ${hm(+r.horas_dormidas)} · 🛏 ${r.deitar.slice(11)}`)) : ''}
+  ${ult ? `<section class="card"><h2>Fases do sono <span>${esc(dd(ult.data))}</span></h2>
     <div class="stack">${fases.map(f => `<i style="width:${f[1] / totF * 100}%;background:${f[2]}"></i>`).join('')}</div>
     <div class="leg">${fases.map(f => `<span style="--c:${f[2]}">${f[0]} ${dur(f[1])}</span>`).join('')}</div></section>` : ''}
-  <section class="card"><h2>Recuperação · 14 dias</h2>
-    ${rec.length ? barras(rec.map(r => +r.recuperacao_pct), { max: 100, cor: zona, lbls: rec.map(r => dia(r.data)) }) : '<p class="empty">Sem dados.</p>'}</section>
-  <section class="card"><h2>VFC · 14 dias <span>${rec.length ? Math.round(+rec[rec.length - 1].vfc_ms) + ' ms' : ''}</span></h2>${linha(rec.map(r => +r.vfc_ms), 'var(--hrv)')}</section>
-  <div class="grid2" style="margin-bottom:14px">
-    <section class="card kpi"><b>${trSem}</b><span>${trSem === 1 ? 'treino' : 'treinos'} · 7 dias</span></section>
+  ${rec.length ? grafico('Recuperação', `${rec[rec.length - 1].recuperacao_pct}% hoje`, barras(rec.map(r => +r.recuperacao_pct), { max: 100, cor: zona, lbls: rec.map(r => dia(r.data)) }),
+      rec.map(r => `${dd(r.data)} · ${r.recuperacao_pct}%`)) : ''}
+  ${rec.length ? grafico('VFC', `${Math.round(+rec[rec.length - 1].vfc_ms)} ms`, linha(rec.map(r => +r.vfc_ms), 'var(--hrv)', rec.map(r => dia(r.data))),
+      rec.map(r => `${dd(r.data)} · ${Math.round(+r.vfc_ms)} ms · FC ${r.fc_repouso}`)) : ''}
+  <div class="grid2">
+    <section class="card kpi tap" id="kTreinos"><b>${trSem.length}</b><span>${trSem.length === 1 ? 'treino' : 'treinos'} · 7 dias</span></section>
     <section class="card kpi"><b>${corpo ? esc(corpo.peso_kg) : '–'}</b><span>kg</span></section>
   </div>
-  ${ut ? `<section class="card"><h2>Último treino <span>${esc(ut.data.slice(8, 10))}/${esc(ut.data.slice(5, 7))} · ${dur(+ut.duracao_min)} · ⚡ ${esc(ut.esforco)}</span></h2>
-    ${barras(zonas, { max: Math.max(...zonas, 1), cor: v => 'var(--strain)', lbls: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'] })}</section>` : ''}
+  ${ut ? grafico('Último treino', `${dd(ut.data)} · ${dur(+ut.duracao_min)} · ⚡ ${ut.esforco}`, barras(zonas, { max: Math.max(...zonas, 1), cor: () => 'var(--acc)', lbls: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'] }),
+      zonas.map((z, i) => `Zona ${i + 1} · ${dur(z)}`)) : ''}
   ${rodape()}`;
 }
+let TR = [];
 
 function vTempo() {
-  const ev = eventos(), dias = [];
+  const n = new Date(), dias = [];
   for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() + i); dias.push(d); }
   return `
   ${topo('Semana', 'Tempo')}
-  <div class="days">${dias.map((d, i) => { const ds = hojeStr(d), lst = ev.filter(e => hojeStr(e.ini) === ds);
-    return `<section class="card day ${i ? '' : 'hoje'}" style="margin:0"><h3>${i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric' })}</h3>
-      ${lst.length ? `<ul class="tl">${lst.map(e => `<li style="--c:${corCal(e.c)}"><time>${e.dia ? 'dia' : hora(e.ini)}</time><span class="pill">${esc(e.t)}</span></li>`).join('')}</ul>` : '<p class="empty">Livre</p>'}</section>`; }).join('')}</div>
-  <section class="card" style="margin-top:14px"><details><summary>Semana-tipo</summary><div class="md">${md(D.semana)}</div></details></section>
+  ${dias.map((d, i) => { const lst = eventosDia(d);
+    return `<section class="card day ${i ? '' : 'hoje'}"><h3>${i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric' })}</h3>
+      ${lst.length ? `<ul class="tl">${lst.map(e => evLi(e, i ? null : n)).join('')}</ul>` : '<p class="empty">Livre</p>'}</section>`; }).join('')}
+  <section class="card"><details><summary>Semana-tipo</summary><div class="md">${md(D.semana)}</div></details></section>
   <p class="foot">Calendário ${esc(fmtQuando(agenda().gerado))}</p>${rodape()}`;
 }
 
+// ---------- Escola ----------
+let diaEsc = null;
+const segEsc = v => `<div class="seg">${[['escola', 'Horário'], ['testes', 'Testes'], ['notas', 'Notas']].map(([k, t]) => `<a href="#${k}" class="${k === v ? 'on' : ''}">${t}</a>`).join('')}</div>`;
 function vEscola() {
-  const ent = entregas();
-  const avisos = (D.avisos || '').split('\n').filter(l => /^- \d{4}-/.test(l)).slice(0, 6).map(l => l.slice(2).split(' · '));
-  return `
-  ${topo('Escola', '11.º ano')}
+  const hor = horario(), hd = new Date().getDay();
+  const dia = diaEsc || (hd >= 1 && hd <= 5 ? hd : 1);
+  const aulas = hor[dia] || [], ent = entregas();
+  const per = emPeriodo(hojeStr());
+  return `${topo('Escola', '11.º ano')}${segEsc('escola')}
+  <div class="seg">${['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map((t, i) => `<button data-dia="${i + 1}" class="${i + 1 === dia ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <section class="card"><h2>${['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'][dia]} <span>${aulas.length ? aulas[0].ini + '–' + aulas[aulas.length - 1].fim : ''}</span></h2>
+    ${aulas.length ? `<ul class="tl">${aulas.map(a => `<li class="tap" style="--c:${corD(a.disc)}" data-disc="${esc(a.disc)}"><time>${a.ini}</time>
+      <span class="pill"><span>${esc(nomeD(a.disc))}</span><span class="sala">${esc(a.sala)}</span></span></li>`).join('')}</ul>` : '<p class="empty">Sem aulas.</p>'}
+    ${per ? '' : '<p class="foot">Férias: o horário volta a contar a 4 de janeiro.</p>'}</section>
   <section class="card"><h2>Entregas <span>${ent.length || ''}</span></h2>
-    ${ent.length ? ent.map(e => { const d = diasAte(e.quando);
-      return `<div class="due ${d < 0 ? 'late' : ''}"><div class="n"><b>${d < 0 ? '!' : d}</b><i>${d < 0 ? 'atraso' : d === 1 ? 'dia' : 'dias'}</i></div>
-        <div><b>${esc(e.disc)}</b> ${esc(e.tit)}<div class="sub">${esc(e.quando.slice(8, 10))}/${esc(e.quando.slice(5, 7))}</div></div></div>`; }).join('') : '<p class="empty">Nada por entregar 🎉</p>'}</section>
-  <section class="card"><h2>Avisos</h2>
-    ${avisos.length ? avisos.map(a => `<div class="task" style="--c:${/🔔/.test(a.join()) ? 'var(--bad)' : 'var(--muted)'}"><span class="ck"></span><b>${esc(a[1] || '')}</b>&nbsp;${esc(a[3] || a[2] || '')}</div>`).join('') : '<p class="empty">Sem avisos.</p>'}</section>
-  <section class="card"><details><summary>Horário</summary><div class="md">${md(D.horario)}</div></details></section>
+    ${ent.length ? ent.map((e, k) => { const d = diasAte(e.quando);
+      return `<div class="due tap ${d < 0 ? 'late' : ''}" data-ent="${k}"><div class="n"><b>${d < 0 ? '!' : d}</b><i>${d < 0 ? 'atraso' : d === 1 ? 'dia' : 'dias'}</i></div>
+        <div><b>${esc(e.disc)}</b> ${esc(e.tit)}<div class="sub">${esc(dsem(e.quando))} ${esc(dm(e.quando))}</div></div></div>`; }).join('') : '<p class="empty">Nada por entregar 🎉</p>'}</section>
   ${rodape()}`;
+}
+function vTestes() {
+  const e = escola(), hoje = hojeStr();
+  const prox = e.avaliacoes.filter(a => a.nota == null && a.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
+  const corrigir = e.avaliacoes.filter(a => a.nota == null && a.data < hoje).sort((a, b) => b.data.localeCompare(a.data));
+  const ult = e.avaliacoes.filter(a => a.nota != null).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
+  const item = a => { const d = diasAte(a.data);
+    return `<div class="due tap" data-av="${esc(a.id)}"><div class="n" style="color:${corD(a.disc)}"><b>${d >= 0 ? d : '?'}</b><i>${d >= 0 ? (d === 1 ? 'dia' : 'dias') : 'nota'}</i></div>
+      <div><b>${esc(a.disc)}</b> ${esc(a.titulo || a.tipo)}<div class="sub">${esc(dsem(a.data))} ${esc(dm(a.data))}</div></div></div>`; };
+  return `${topo('Testes', 'Escola')}${segEsc('testes')}
+  <button class="wide tap" id="novoTeste" style="margin-bottom:12px">＋ Marcar teste</button>
+  <section class="card"><h2>Próximos <span>${prox.length || ''}</span></h2>${prox.length ? prox.map(item).join('') : '<p class="empty">Sem testes marcados. No início do período, marca-os aqui.</p>'}</section>
+  ${corrigir.length ? `<section class="card"><h2>À espera da nota <span>${corrigir.length}</span></h2>${corrigir.map(item).join('')}</section>` : ''}
+  ${ult.length ? `<section class="card"><h2>Últimas notas</h2>${ult.map(a => `<div class="li" data-av="${esc(a.id)}"><span class="sala" style="--c:${corD(a.disc)}">${esc(a.disc)}</span>${esc(a.titulo || a.tipo)}<span class="g">${nota1(a.nota)}</span></div>`).join('')}</section>` : ''}
+  ${rodape()}`;
+}
+const mediaD = id => { const v = escola().avaliacoes.filter(a => a.disc === id && a.nota != null).map(a => +a.nota); return v.length ? media(v) : null; };
+function notaPrincipal(d) {
+  if (d.final != null) return [d.final, 'final'];
+  const ps = Object.keys(d.periodos || {}).filter(k => d.periodos[k] != null).sort();
+  if (ps.length) return [d.periodos[ps[ps.length - 1]], ps[ps.length - 1] + '.º período'];
+  const m = mediaD(d.id); return m != null ? [m, 'média testes'] : [null, 'sem notas'];
+}
+function vNotas() {
+  const e = escola();
+  return `${topo('Notas', 'Escola')}${segEsc('notas')}
+  <div class="tiles">${e.disciplinas.map(d => { const [v, l] = notaPrincipal(d), av = e.avaliacoes.filter(a => a.disc === d.id && a.nota != null).sort((a, b) => a.data.localeCompare(b.data)).slice(-8);
+    return `<a class="card tile tap" style="--c:${corD(d.id)}" href="#disc-${esc(d.id)}"><div class="nm">${esc(d.nome)}</div><div class="nota">${nota1(v)}</div><div class="sub">${esc(l)}</div>
+      ${av.length ? `<div class="bars" style="height:28px;margin-top:8px">${av.map(a => `<i style="height:${a.nota / 20 * 100}%;background:var(--c)"></i>`).join('')}</div>` : ''}</a>`; }).join('')}</div>
+  ${rodape()}`;
+}
+function vDisc(id) {
+  const e = escola(), d = e.disciplinas.find(x => x.id === id);
+  if (!d) return `${topo('?')}<p class="empty">Disciplina não encontrada.</p>`;
+  const av = e.avaliacoes.filter(a => a.disc === id).sort((a, b) => a.data.localeCompare(b.data));
+  const comNota = av.filter(a => a.nota != null), m = mediaD(id);
+  const aulas = Object.entries(horario()).flatMap(([k, l]) => l.filter(a => a.disc === id).map(a => `${['', 'seg', 'ter', 'qua', 'qui', 'sex'][k]} ${a.ini} · ${a.sala}`));
+  return `${topo(d.nome, d.id, `<a class="dot" href="#notas" aria-label="Voltar">‹</a>`)}
+  <section class="card" style="--c:${corD(id)}"><div class="boxes">
+    ${[1, 2, 3].map(p => `<div class="box tap" data-per="${p}"><b>${nota1((d.periodos || {})[p])}</b><span>${p}.º P</span></div>`).join('')}
+    <div class="box fin tap" data-per="final"><b>${nota1(d.final)}</b><span>Final</span></div></div>
+    <p class="foot">Toca numa caixa para pôr a nota. Média dos testes: <b>${nota1(m)}</b></p></section>
+  ${comNota.length > 1 ? grafico('Evolução', `média ${nota1(m)}`, linha(comNota.map(a => +a.nota), corD(id), comNota.map(a => dm(a.data))), comNota.map(a => `${dm(a.data)} · ${a.titulo || a.tipo} · ${nota1(a.nota)}`)) : ''}
+  <section class="card"><h2>Avaliações <span>${av.length || ''}</span></h2>
+    ${av.length ? av.slice().reverse().map(a => `<div class="li" data-av="${esc(a.id)}"><div><b>${esc(a.titulo || a.tipo)}</b><div class="sub">${esc(dsem(a.data))} ${esc(dm(a.data))} · ${esc(a.tipo)}</div></div><span class="g">${a.nota == null ? '<span class="sub">por saber</span>' : nota1(a.nota)}</span></div>`).join('') : '<p class="empty">Ainda nada.</p>'}
+    <div class="row"><button class="sec tap" id="novaAv">＋ Avaliação</button></div></section>
+  ${aulas.length ? `<section class="card"><h2>Aulas</h2><div class="chips" style="justify-content:flex-start">${aulas.map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div></section>` : ''}
+  ${rodape()}`;
+}
+// Formulário de avaliação (novo teste, avaliação passada, editar)
+function formAv(a, discFixa) {
+  const e = escola(), nova = !a; a = a || { tipo: 'Teste', data: hojeStr(), disc: discFixa || e.disciplinas[0]?.id };
+  abrir(nova ? (discFixa ? 'Nova avaliação' : 'Marcar teste') : (a.titulo || a.tipo), `<form id="fAv">
+    <label for="avD">Disciplina</label><select id="avD">${e.disciplinas.map(d => `<option value="${esc(d.id)}" ${d.id === a.disc ? 'selected' : ''}>${esc(d.nome)}</option>`).join('')}</select>
+    <div class="f2"><div><label for="avData">Data</label><input id="avData" type="date" value="${esc(a.data)}" required></div>
+      <div><label for="avT">Tipo</label><select id="avT">${['Teste', 'Trabalho', 'Oral', 'Ficha', 'Outro'].map(t => `<option ${t === a.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <label for="avTit">Título (opcional)</label><input id="avTit" value="${esc(a.titulo || '')}" placeholder="1.º teste, funções…" autocomplete="off">
+    <label for="avN">Nota (0–20 ou %)</label><input id="avN" inputmode="decimal" value="${a.nota == null ? '' : esc(String(a.nota).replace('.', ','))}" placeholder="vazio se ainda não sabes" autocomplete="off">
+    <div class="row"><button type="submit">Guardar</button>${nova ? '' : '<button type="button" class="del" id="avDel">Apagar</button>'}</div>
+    <p class="msg" id="avMsg" role="status"></p></form>`, () => {
+    $('#fAv').onsubmit = async ev => {
+      ev.preventDefault();
+      const novo = { id: a.id || Date.now().toString(36), disc: $('#avD').value, data: $('#avData').value, tipo: $('#avT').value, titulo: $('#avTit').value.trim(), nota: lerNota($('#avN').value) };
+      if (novo.nota != null && (novo.nota < 0 || novo.nota > 20)) { $('#avMsg').textContent = 'A nota tem de ser de 0 a 20 (ou em %).'; return; }
+      await guardarEscola(o => { o.avaliacoes = (o.avaliacoes || []).filter(x => x.id !== novo.id); o.avaliacoes.push(novo); }, `Hub: avaliação ${novo.disc} ${novo.data}`, '#avMsg');
+    };
+    const del = $('#avDel'); if (del) del.onclick = async () => {
+      if (del.dataset.ok !== '1') { del.dataset.ok = '1'; del.textContent = 'Tocar outra vez para apagar'; return; }
+      await guardarEscola(o => { o.avaliacoes = (o.avaliacoes || []).filter(x => x.id !== a.id); }, `Hub: apagar avaliação ${a.disc}`, '#avMsg');
+    };
+  });
+}
+function formPer(id, p) {
+  const d = escola().disciplinas.find(x => x.id === id), atual = p === 'final' ? d.final : (d.periodos || {})[p];
+  abrir(`${d.nome} · ${p === 'final' ? 'nota final' : p + '.º período'}`, `<form id="fPer"><label for="pN">Nota (0–20)</label>
+    <input id="pN" inputmode="decimal" value="${atual == null ? '' : esc(String(atual).replace('.', ','))}" placeholder="vazio para apagar" autocomplete="off">
+    <div class="row"><button type="submit">Guardar</button></div><p class="msg" id="pMsg" role="status"></p></form>`, () => {
+    $('#pN').focus();
+    $('#fPer').onsubmit = async ev => {
+      ev.preventDefault();
+      const v = lerNota($('#pN').value);
+      if (v != null && (v < 0 || v > 20)) { $('#pMsg').textContent = 'A nota tem de ser de 0 a 20.'; return; }
+      await guardarEscola(o => { const x = o.disciplinas.find(y => y.id === id); if (p === 'final') x.final = v; else { x.periodos = x.periodos || {}; if (v == null) delete x.periodos[p]; else x.periodos[p] = v; } },
+        `Hub: nota ${id} ${p}`, '#pMsg');
+    };
+  });
+}
+async function guardarEscola(mudar, msg, msgEl) {
+  const btn = document.querySelector('#sheetC button[type=submit]'); if (btn) btn.disabled = true;
+  $(msgEl).textContent = 'A guardar…';
+  try { D.escola = await alterarJSON(FICH.escola, mudar, msg); store.set('cache', D); fechar(); mostrar(); }
+  catch (e) { if (btn) btn.disabled = false; $(msgEl).textContent = 'Não guardou: ' + e.message; }
 }
 
 function vCaptar() {
   return `${topo('Captar')}
   <section class="card"><form id="fCaptar">
     <textarea id="cTxt" required aria-label="O que queres guardar?" placeholder="Ideia, nota ou tarefa…"></textarea>
-    <div class="row"><button type="submit" class="wide">Guardar</button></div><p class="msg" id="cMsg" role="status"></p></form></section>`;
+    <div class="row"><button type="submit">Guardar</button></div><p class="msg" id="cMsg" role="status"></p></form></section>`;
 }
-
 function vFecho() {
   const dia = diaDoFecho(), rasc = store.get('rascFecho', {});
   const p = (id, txt, ph) => `<label for="${id}">${txt}</label><input id="${id}" value="${esc(rasc[id] || '')}" placeholder="${ph}" autocomplete="off">`;
-  return `${topo('Fecho', dia.split('-').reverse().slice(0, 2).join('/'))}
+  return `${topo('Fecho', dm(dia))}
   <section class="card"><form id="fFecho">
     ${p('f1', '✨ O que correu bem?', 'treino bom')}
-    ${p('f2', '🎯 Prioridade de amanhã', 'estudar MAT')}
+    ${p('f2', '🎯 Prioridade de amanhã', 'estudar MAT, ficha de ECO')}
     ${p('f3', '📵 Telemóvel fora às', '21:50')}
-    <div class="row"><button type="submit" class="wide">Fechar o dia</button></div>
+    <div class="row"><button type="submit">Fechar o dia</button></div>
     <p class="msg" id="fMsg" role="status"></p></form></section>`;
 }
-
 function vConfig(erro) {
   const c = cfg() || {};
   return `<div class="top"><h1>Ligar</h1></div>
@@ -411,20 +659,38 @@ const vista = () => (location.hash || '#hoje').slice(1);
 function mostrar() {
   const v = vista();
   if (!cfg() || v === 'ligar') { $('#nav').classList.add('hidden'); $('#app').innerHTML = vConfig(); return ligarEventos(); }
+  const base = v.startsWith('disc-') ? 'escola' : SEC[v] || v;
   $('#nav').classList.remove('hidden');
-  $('#nav').innerHTML = VISTAS.map(([k, n]) => `<a href="#${k}" aria-label="${n}" title="${n}" class="${k === v || (v === 'fecho' && k === 'hoje') ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${ICON[k]}</a>`).join('');
-  const f = { hoje: vHoje, saude: vSaude, tempo: vTempo, escola: vEscola, captar: vCaptar, fecho: vFecho }[v] || vHoje;
-  $('#app').innerHTML = f();
-  ligarEventos();
+  $('#nav').innerHTML = VISTAS.map(([k, n]) => `<a href="#${k}" aria-label="${n}" title="${n}" class="${k === base ? 'on' : ''}"${k === base ? ' aria-current="page"' : ''}>${ICON[k]}</a>`).join('');
+  CH = []; EV = [];
+  const f = { hoje: vHoje, saude: vSaude, tempo: vTempo, escola: vEscola, testes: vTestes, notas: vNotas, captar: vCaptar, fecho: vFecho }[v];
+  $('#app').innerHTML = v.startsWith('disc-') ? vDisc(v.slice(5)) : (f || vHoje)();
+  ligarEventos(); ligarGraficos();
 }
 async function atualizar() {
   try { await carregar(); erroLig = ''; }
   catch (e) { erroLig = e.message; if (!D.carregado) { $('#app').innerHTML = vConfig('Não consegui ligar: ' + e.message); return ligarEventos(); } }
-  if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) mostrar();
+  if ($('#sheet').classList.contains('hidden') && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) mostrar();
 }
 
 function ligarEventos() {
   const rec = $('#recarregar'); if (rec) rec.onclick = e => { e.preventDefault(); rec.textContent = '…'; atualizar(); };
+  const app = $('#app');
+  app.onclick = e => {
+    const t = e.target.closest('[data-ev],[data-ck],[data-tk],[data-ent],[data-av],[data-disc],[data-dia],[data-per],#novoTeste,#novaAv,#kTreinos');
+    if (!t) return;
+    if (t.dataset.ev) return abrirEvento(EV[+t.dataset.ev]);
+    if (t.dataset.ck) { const k = T[+t.dataset.ck]; marcar(k.id, !feitos().includes(k.id)); return mostrar(); }
+    if (t.dataset.tk) return abrirTarefa(T[+t.dataset.tk]);
+    if (t.dataset.ent) { const en = entregas()[+t.dataset.ent]; return abrirTarefa({ id: 'e' + (en.id || en.tit), ent: en }); }
+    if (t.dataset.av) return formAv(escola().avaliacoes.find(a => a.id === t.dataset.av));
+    if (t.dataset.disc) return location.hash = '#disc-' + t.dataset.disc;
+    if (t.dataset.dia) { diaEsc = +t.dataset.dia; return mostrar(); }
+    if (t.dataset.per) return formPer(vista().slice(5), t.dataset.per);
+    if (t.id === 'novoTeste') return formAv(null);
+    if (t.id === 'novaAv') return formAv(null, vista().slice(5));
+    if (t.id === 'kTreinos') return abrir('Treinos · 7 dias', TR.length ? TR.slice().reverse().map(x => `<div class="li"><div><b>${esc(dsem(x.data))} ${esc(dm(x.data))}</b><div class="sub">${dur(+x.duracao_min)} · FC média ${esc(x.fc_media)}</div></div><span class="g">⚡ ${esc(x.esforco)}</span></div>`).join('') : '<p class="empty">Sem treinos registados na Whoop.</p>');
+  };
 
   const fc = $('#fCfg');
   if (fc) {
@@ -452,7 +718,7 @@ function ligarEventos() {
       try {
         await escrever(`raw/hub/fecho-${dia}.md`, txt, `Hub: fecho do dia ${dia}`);
         store.del('rascFecho');
-        $('#app').innerHTML = `<div class="top"><h1>Boa noite 🌙</h1></div><section class="card"><h2>Prioridade de amanhã</h2><div class="big">${esc(b || '—')}</div></section>
+        $('#app').innerHTML = `<div class="top"><h1>Boa noite 🌙</h1></div><section class="card"><h2>Prioridades de amanhã</h2>${b ? separar(b).map(x => `<div class="task"><span class="ck"></span><span class="tx">${esc(x)}</span></div>`).join('') : '<p class="empty">—</p>'}</section>
           <section class="card"><div class="big">📵 Telemóvel fora do quarto.</div></section>`;
         carregar().catch(() => {});
       } catch (err) { ff.querySelector('button').disabled = false; $('#fMsg').textContent = 'Não guardou (' + err.message + '). As respostas ficam aqui; tenta outra vez.'; }
@@ -482,7 +748,7 @@ setInterval(() => { const a = $('#agora'); if (a && vista() === 'hoje') a.outerH
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && cfg() && Date.now() - new Date(D.carregado || 0) > 5 * 60000) atualizar();
 });
-window.addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { fechar(); mostrar(); scrollTo(0, 0); });
 if (cfg()) { if (D.carregado) mostrar(); atualizar(); } else mostrar();
 }
 </script>
