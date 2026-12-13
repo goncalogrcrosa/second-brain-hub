@@ -820,7 +820,7 @@ FICHEIROS`;
           <li><b>Obter valor do dicionário</b>: chave <code>text</code> em ${v('Repetir elemento')}. Só o bloco da resposta tem <code>text</code>; os outros ficam vazios, por isso não é preciso nenhum <b>Se</b>.</li>
         </ol></li>
       <li>Depois: <b>Combinar texto</b> com ${v('Resultados da repetição')}, separador <b>Espaço</b>.</li>
-      <li><b>Se</b> ${v('Texto combinado')} <b>tem qualquer valor</b> → <b>Mostrar conteúdo</b> ${v('Texto combinado')} · <b>Caso contrário</b> → <b>Mostrar conteúdo</b> <code>Não consegui responder. Abre o hub.</code></li>
+      <li>Ação <b>Mostrar conteúdo</b> com ${v('Texto combinado')} (o deste último Combinar texto). Não é preciso nenhum <b>Se</b>.</li>
     </ol>
     <p class="sub">Pela Siri, o "Mostrar conteúdo" é lido em voz alta. Cada pergunta custa uns 2 cêntimos.</p></section>
 
