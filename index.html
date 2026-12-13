@@ -1126,6 +1126,26 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('hashchange', () => { fechar(); mostrar(); scrollTo(0, 0); });
 if (cfg()) { if (D.carregado) mostrar(); atualizar(); } else mostrar();
+
+// Versão nova do hub: compara o código publicado com o que está a correr e, se mudou, recarrega
+// (só quando não estás a escrever, a falar ou com uma folha aberta; no máximo 1 vez por minuto)
+async function verVersao() {
+  try {
+    const r = await fetch(location.pathname, { cache: 'reload' });   // 'reload' também refresca a cópia guardada pelo telemóvel
+    if (!r.ok) return;
+    const novo = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('script');
+    const atual = document.querySelector('script');
+    if (!novo || !atual || novo.textContent === atual.textContent) return;
+    const ocupado = iaOcupado || REC || !$('#sheet').classList.contains('hidden') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+    if (ocupado) return;
+    const ult = +(sessionStorage.getItem('hub.recarga') || 0);
+    if (Date.now() - ult < 60000) return;
+    sessionStorage.setItem('hub.recarga', String(Date.now()));
+    location.reload();
+  } catch {}
+}
+setTimeout(verVersao, 1500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verVersao(); });
 }
 </script>
 </body>
