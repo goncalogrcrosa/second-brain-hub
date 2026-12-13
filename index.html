@@ -158,6 +158,9 @@ nav a.on{opacity:1;color:var(--acc);background:var(--glass2);box-shadow:inset 0 
 .ii{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
 .ii textarea{min-height:46px;max-height:140px;height:46px;resize:none;border-radius:23px;padding:11px 16px;line-height:1.35}
 .ii button{width:46px;padding:0;border-radius:50%;flex:none;font-size:20px}
+.ii .mic{background:var(--glass2);color:var(--ink);border:1px solid var(--edge)}.ii .mic svg{width:22px;height:22px}
+.ii .mic.on{background:var(--bad);color:#fff;border-color:transparent;animation:pulso .8s infinite alternate}
+.ii .mic.fala{background:var(--acc);color:#fff;border-color:transparent}
 .ia>.card{width:calc(100% - 28px);max-width:592px;margin:6px auto}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .35s cubic-bezier(.2,.8,.2,1) both}.ring circle.p{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
@@ -876,11 +879,14 @@ async function iaCorrer() {
     }
   } catch (e) { iaErro = e.message; }
   iaOcupado = false; iaEstado = ''; iaGuardar(); iaLista();
+  if (iaVoz && !iaErro) { const u = CHAT.msgs[CHAT.msgs.length - 1]; if (u && u.role === 'assistant') falar(u.content.filter(b => b.type === 'text').map(b => b.text).join('\n')); }
+  iaVoz = false;
 }
 
 async function iaEnviar(txt) {
   txt = txt.trim(); if (!txt || iaOcupado) return;
-  const caixa = $('#iaTxt'); if (caixa) { caixa.value = ''; caixa.style.height = ''; }
+  const caixa = $('#iaTxt'); if (caixa) { caixa.value = ''; caixa.style.height = ''; caixa.placeholder = 'Pergunta qualquer coisa…'; }
+  calar();
   if (!CHAT) {
     iaOcupado = true; iaEstado = 'A abrir os teus ficheiros'; iaLista(txt);
     try { CHAT = { sys: await iaSistema(), msgs: [], custo: 0, notas: {}, criado: Date.now() }; }
@@ -937,7 +943,7 @@ function iaMostrar() {
       ${semChave || iaConf ? '' : '<button class="x" id="iaNova" aria-label="Nova conversa" title="Nova conversa">✎</button><button class="x" id="iaCfgB" aria-label="Definições" title="Definições">⚙</button>'}
       <button class="x" id="iaFechar" aria-label="Fechar">✕</button></div>
     ${semChave || iaConf ? iaForm() : `<div class="il" id="iaL" aria-live="polite"></div>
-      <form class="ii" id="iaF"><textarea id="iaTxt" rows="1" placeholder="Pergunta qualquer coisa…" aria-label="Pergunta"></textarea><button id="iaEnv" aria-label="Enviar">↑</button></form>`}`;
+      <form class="ii" id="iaF"><button type="button" class="mic${REC ? ' on' : ''}" id="iaMic" aria-label="Falar">${ICON_MIC}</button><textarea id="iaTxt" rows="1" placeholder="Pergunta qualquer coisa…" aria-label="Pergunta"></textarea><button id="iaEnv" aria-label="Enviar">↑</button></form>`}`;
   if (semChave || iaConf) return iaLigarForm();
   iaLista();
   const t = $('#iaTxt');
@@ -970,7 +976,47 @@ function iaAbrir() {
   iaMostrar();
   const t = $('#iaTxt'); if (t && !/Mobi|iPhone|Android/.test(navigator.userAgent)) t.focus();
 }
-const iaFechar = () => { $('#ia').classList.add('hidden'); document.body.style.overflow = ''; };
+const iaFechar = () => { $('#ia').classList.add('hidden'); document.body.style.overflow = ''; calar(); if (REC) REC.abort(); };
+
+// ---------- voz: falar ao microfone e ouvir a resposta (tudo no iPhone, sem custos) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let REC = null, iaVoz = false;
+const micUI = () => { const b = $('#iaMic'); if (!b) return; b.classList.toggle('on', !!REC); b.classList.toggle('fala', !REC && !!window.speechSynthesis && speechSynthesis.speaking);
+  b.setAttribute('aria-label', REC ? 'Parar de ouvir' : b.classList.contains('fala') ? 'Parar a leitura' : 'Falar'); };
+function falar(t) {
+  if (!window.speechSynthesis || !t) return;
+  speechSynthesis.cancel();
+  const txt = t.replace(/^Fonte:.*$/gim, '').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, (_, a) => a.split('/').pop().replace(/-/g, ' '))
+    .replace(/[*_`#>|]/g, '').replace(/^\s*[-•]\s*/gm, '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}]/gu, '').replace(/([^.!?:])\n{2,}/g, '$1.\n').replace(/\n{2,}/g, '\n').trim();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'pt-PT';
+  const vozes = speechSynthesis.getVoices();
+  u.voice = vozes.find(v => v.lang === 'pt-PT') || vozes.find(v => /^pt/.test(v.lang)) || null;
+  u.rate = 1.05;
+  u.onstart = u.onend = u.onerror = () => setTimeout(micUI, 50);
+  speechSynthesis.speak(u);
+}
+const calar = () => { if (window.speechSynthesis) speechSynthesis.cancel(); setTimeout(micUI, 50); };
+function iaOuvir() {
+  if (window.speechSynthesis && speechSynthesis.speaking) return calar();   // a falar: o botão serve para calar
+  if (REC) return REC.stop();                                                // a ouvir: o botão serve para enviar já
+  if (iaOcupado) return;
+  // O iPhone só deixa falar depois de um toque: "acorda" a voz já aqui
+  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  const t = $('#iaTxt');
+  if (!SR) {  // sem reconhecimento de voz nesta app: usa o microfone do teclado e a resposta é lida na mesma
+    iaVoz = true; iaErro = ''; t.focus(); t.placeholder = 'Usa o 🎤 do teclado; leio a resposta em voz alta'; return;
+  }
+  let final = '';
+  REC = new SR(); REC.lang = 'pt-PT'; REC.interimResults = true; REC.continuous = false;
+  REC.onresult = e => { let x = '', fim = true; for (const r of e.results) { x += r[0].transcript; fim = r.isFinal; } t.value = x; if (fim) final = x; };
+  REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') iaErro = 'sem acesso ao microfone (autoriza nas definições do iPhone)'; else if (e.error !== 'no-speech' && e.error !== 'aborted') iaErro = 'microfone: ' + e.error; };
+  REC.onend = () => { REC = null; micUI(); const v = (final || t.value).trim(); if (v && $('#ia') && !$('#ia').classList.contains('hidden')) { iaVoz = true; iaEnviar(v); } else iaLista(); };
+  try { REC.start(); iaErro = ''; t.value = ''; t.placeholder = 'A ouvir…'; } catch (e) { REC = null; iaErro = 'microfone: ' + e.message; iaLista(); }
+  micUI();
+}
+if (window.speechSynthesis) speechSynthesis.getVoices();  // carrega a lista de vozes
 $('#fab').onclick = iaAbrir;
 $('#ia').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -978,6 +1024,7 @@ $('#ia').addEventListener('click', e => {
   if (b.id === 'iaCfgB' || b.id === 'iaCfgB2') { iaConf = true; return iaMostrar(); }
   if (b.id === 'iaNova') { if (iaOcupado) return; CHAT = null; store.del('chat'); iaErro = ''; return iaMostrar(); }
   if (b.id === 'iaRep') { iaErro = ''; return iaCorrer(); }
+  if (b.id === 'iaMic') return iaOuvir();
   if (b.dataset.sug) return iaEnviar(b.dataset.sug);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ia').classList.contains('hidden')) iaFechar(); });
