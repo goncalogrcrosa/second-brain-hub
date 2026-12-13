@@ -121,6 +121,18 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav a{color:var(--ink);opacity:.6;width:54px;height:46px;border-radius:999px;display:grid;place-items:center}
 nav a svg{width:24px;height:24px}
 nav a.on{opacity:1;color:var(--acc);background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}
+.cal{padding:12px 12px 10px;margin-top:6px;touch-action:pan-y}
+.calh{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px}
+.calm{background:none;color:var(--ink);padding:0;min-height:38px;font-size:24px;font-weight:800;letter-spacing:-.02em;border-radius:12px}
+.calm span{font-size:14px;color:var(--muted)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.dl{font-size:11px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.cd{background:none;color:var(--ink);padding:3px 0 4px;min-height:48px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+.cd b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.cd.hj b{color:var(--acc);font-weight:800}
+.cd.sel b{background:var(--acc);color:#fff}
+.cd.fora{opacity:.3}
+.pts{display:flex;gap:2px;height:5px}.pts i{width:5px;height:5px;border-radius:50%}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .35s cubic-bezier(.2,.8,.2,1) both}.ring circle.p{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
   .sheet .sc{animation:up .3s cubic-bezier(.2,.8,.2,1)}
@@ -408,12 +420,60 @@ function cardAgora() {
   return '';
 }
 
+// ---------- mini calendário ----------
+let diaSel = null, calMes = false;
+const dataDe = ds => new Date(ds + 'T12:00');
+// O que há num dia: eventos/aulas + testes + entregas (para os pontos e para a lista)
+function coisasDia(d) {
+  const ds = hojeStr(d);
+  const testes = escola().avaliacoes.filter(a => a.data === ds).map(a => ({ t: `📝 ${a.disc} · ${a.titulo || a.tipo}`, disc: a.disc, ini: dataDe(ds), fim: dataDe(ds), dia: true, aula: true, av: a.id }));
+  const ent = entregas().filter(e => e.quando.slice(0, 10) === ds).map(e => ({ t: `📌 ${e.disc} · ${e.tit}`, disc: e.disc, ini: dataDe(ds), fim: dataDe(ds), dia: true, aula: true }));
+  return [...testes, ...ent, ...eventosDia(d)];
+}
+function miniCal() {
+  const sel = dataDe(diaSel || hojeStr()), hoje = hojeStr();
+  const celula = (d, fora) => {
+    const ds = hojeStr(d), cs = coisasDia(d), cores = [...new Set(cs.map(corEv))].slice(0, 3);
+    return `<button class="cd ${ds === hoje ? 'hj' : ''} ${ds === hojeStr(sel) ? 'sel' : ''} ${fora ? 'fora' : ''}" data-cal="${ds}" aria-label="${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })}${cs.length ? ', ' + cs.length + ' coisas' : ''}">
+      <b>${d.getDate()}</b><span class="pts">${cores.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`;
+  };
+  const seg = d => { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+  let dias = [];
+  if (calMes) { const ini = seg(new Date(sel.getFullYear(), sel.getMonth(), 1, 12)); for (let i = 0; i < 42; i++) { const d = new Date(ini); d.setDate(ini.getDate() + i); if (i >= 35 && d.getMonth() !== sel.getMonth()) break; dias.push(d); } }
+  else { const ini = seg(sel); for (let i = 0; i < 7; i++) { const d = new Date(ini); d.setDate(ini.getDate() + i); dias.push(d); } }
+  const mes = sel.toLocaleDateString('pt-PT', { month: 'long', year: sel.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return `<section class="card cal" id="cal">
+    <div class="calh"><button class="calm" id="calMes" aria-expanded="${calMes}">${esc(mes[0].toUpperCase() + mes.slice(1))} <span>${calMes ? '▴' : '▾'}</span></button>
+      <span style="display:flex;gap:6px">${hojeStr(sel) !== hoje ? '<button class="dot" id="calHoje" aria-label="Voltar a hoje" style="width:auto;padding:0 12px;font-size:13px">Hoje</button>' : ''}
+      <a class="dot${erroLig ? ' off' : ''}" href="#" id="recarregar" aria-label="${erroLig ? 'Sem ligação. Tentar outra vez' : 'Atualizar'}">${erroLig ? '!' : '↻'}</a></span></div>
+    <div class="calg">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(l => `<span class="dl">${l}</span>`).join('')}
+      ${dias.map(d => celula(d, calMes && d.getMonth() !== sel.getMonth())).join('')}</div></section>`;
+}
+function ligarCal() {
+  const c = $('#cal'); if (!c) return;
+  c.onclick = e => {
+    const b = e.target.closest('[data-cal]'); if (b) { diaSel = b.dataset.cal; return mostrar(); }
+    if (e.target.closest('#calMes')) { calMes = !calMes; return mostrar(); }
+    if (e.target.closest('#calHoje')) { diaSel = null; return mostrar(); }
+  };
+  // Deslizar para o lado muda de semana (ou de mês)
+  let x0 = null;
+  c.onpointerdown = e => { x0 = e.clientX; };
+  c.onpointerup = e => {
+    if (x0 == null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) < 50) return;
+    const d = dataDe(diaSel || hojeStr());
+    if (calMes) d.setMonth(d.getMonth() + (dx < 0 ? 1 : -1)); else d.setDate(d.getDate() + (dx < 0 ? 7 : -7));
+    diaSel = hojeStr(d); mostrar();
+  };
+}
+
 function vHoje() {
   const n = new Date(), hoje = hojeStr();
+  const sd = dataDe(diaSel || hoje), eHoje = hojeStr(sd) === hoje;
   const s = csv(D.sono).filter(r => r.sesta === 'nao').pop(), r = csv(D.rec).pop(), c = csv(D.ciclos).pop();
   const sOk = s && s.data === hoje;
   const pri = prioridade(), fe = feitos();
-  const evHoje = eventosDia(n);
   const testes = escola().avaliacoes.filter(a => a.nota == null && a.data >= hoje && diasAte(a.data) <= 7);
   const tarefas = [
     ...(pri ? separar(pri).map((t, k) => ({ id: 'p' + k + t, t, s: k ? '' : 'prioridade', c: 'var(--acc)' })) : []),
@@ -424,7 +484,8 @@ function vHoje() {
   T = tarefas;
   const pend = D.pendentes || [], noite = n.getHours() >= 20 || n.getHours() < 4;
   return `
-  ${topo(n.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }), n.toLocaleDateString('pt-PT', { weekday: 'long' }))}
+  ${miniCal()}
+  ${eHoje ? '' : diaCard(sd, n)}
   <a class="card tap" href="#saude"><div class="rings">
     <div>${ring(s ? +s.desempenho_pct : 0, 'var(--sleep)', s ? hm(+s.horas_dormidas) : '–', s ? `de ${hm(+s.horas_necessarias)}` : '')}<div class="rl">Sono</div>
       <div class="chips">${s ? `<span class="chip">🛏 ${esc(s.deitar.slice(11))}</span><span class="chip">⏰ ${esc(s.acordar.slice(11))}</span>` : ''}</div></div>
@@ -436,14 +497,20 @@ function vHoje() {
     ${tarefas.length ? tarefas.map((t, k) => { const ok = fe.includes(t.id);
       return `<div class="task ${ok ? 'done' : ''}" style="--c:${t.c}"><button class="ck ${ok ? 'on' : ''}" data-ck="${k}" aria-label="Marcar ${esc(t.t)}">${ok ? '✓' : ''}</button>
         <span class="tx" data-tk="${k}">${esc(t.t)}</span><span class="sub">${esc(t.s)}</span></div>`; }).join('') : '<p class="empty">Nada marcado. Define a prioridade no fecho.</p>'}</section>
-  <section class="card"><h2>Hoje <span>${evHoje.length || ''}</span></h2>
-    ${evHoje.length ? `<ul class="tl">${evHoje.map(e => evLi(e, n)).join('')}</ul>` : '<p class="empty">Dia livre.</p>'}
-    <p class="foot">Calendário ${esc(fmtQuando(agenda().gerado))}</p></section>
+  ${eHoje ? diaCard(n, n) : ''}
   <a class="btn ${noite ? '' : 'sec'} wide tap" href="#fecho">🌙 Fecho do dia</a>
   ${pend.length ? `<p class="foot" style="margin-top:12px">${pend.length} ${pend.length === 1 ? 'entrada' : 'entradas'} à espera do Claude</p>` : ''}
   ${rodape()}`;
 }
 let T = [];
+function diaCard(d, n) {
+  const l = coisasDia(d), eHoje = hojeStr(d) === hojeStr();
+  const titulo = eHoje ? 'Hoje' : d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'short' });
+  const semAgenda = !eHoje && Math.abs(diasAte(hojeStr(d))) > 7;
+  return `<section class="card"><h2>${esc(titulo[0].toUpperCase() + titulo.slice(1))} <span>${l.length || ''}</span></h2>
+    ${l.length ? `<ul class="tl">${l.map(e => evLi(e, eHoje ? n : null)).join('')}</ul>` : `<p class="empty">${semAgenda ? 'Sem eventos (o hub só recebe 7 dias do calendário).' : 'Dia livre.'}</p>`}
+    <p class="foot">Calendário ${esc(fmtQuando(agenda().gerado))}</p></section>`;
+}
 function abrirTarefa(t) {
   if (t.ent) return abrir(t.ent.disc + ' · ' + t.ent.tit, `<p class="big">Entrega: ${esc(dsem(t.ent.quando))} ${esc(dm(t.ent.quando))} ${esc(t.ent.quando.slice(11, 16))}</p>
     <p class="sub">Ao marcar como feita, o Claude passa-a para "Feitas" na próxima sessão.</p>
@@ -665,7 +732,7 @@ function mostrar() {
   CH = []; EV = [];
   const f = { hoje: vHoje, saude: vSaude, tempo: vTempo, escola: vEscola, testes: vTestes, notas: vNotas, captar: vCaptar, fecho: vFecho }[v];
   $('#app').innerHTML = v.startsWith('disc-') ? vDisc(v.slice(5)) : (f || vHoje)();
-  ligarEventos(); ligarGraficos();
+  ligarEventos(); ligarGraficos(); ligarCal();
 }
 async function atualizar() {
   try { await carregar(); erroLig = ''; }
@@ -679,7 +746,7 @@ function ligarEventos() {
   app.onclick = e => {
     const t = e.target.closest('[data-ev],[data-ck],[data-tk],[data-ent],[data-av],[data-disc],[data-dia],[data-per],#novoTeste,#novaAv,#kTreinos');
     if (!t) return;
-    if (t.dataset.ev) return abrirEvento(EV[+t.dataset.ev]);
+    if (t.dataset.ev) { const ev = EV[+t.dataset.ev]; return ev.av ? formAv(escola().avaliacoes.find(a => a.id === ev.av)) : abrirEvento(ev); }
     if (t.dataset.ck) { const k = T[+t.dataset.ck]; marcar(k.id, !feitos().includes(k.id)); return mostrar(); }
     if (t.dataset.tk) return abrirTarefa(T[+t.dataset.tk]);
     if (t.dataset.ent) { const en = entregas()[+t.dataset.ent]; return abrirTarefa({ id: 'e' + (en.id || en.tit), ent: en }); }
