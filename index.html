@@ -175,11 +175,41 @@ nav a.on{opacity:1;color:var(--acc);background:var(--glass2);box-shadow:inset 0 
 </style>
 </head>
 <body>
-<main id="app"><div class="top"><h1>Hub</h1></div><p class="empty">A carregar…</p></main>
+<main id="app"><div class="top" data-arranque><h1>Hub</h1></div><p class="empty">A carregar…</p></main>
 <nav id="nav" class="hidden" aria-label="Separadores"></nav>
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sb" data-fechar></div><div class="sc card" id="sheetC"></div></div>
 <button id="fab" class="fab hidden" aria-label="Perguntar ao assistente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2.5l1.9 5.6 5.6 1.9-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9z"/><path d="M18.5 13.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></button>
 <div id="ia" class="ia hidden" role="dialog" aria-modal="true" aria-label="Assistente"></div>
+
+<script>
+// ---------- rede de segurança (à parte: funciona mesmo que o resto falhe) ----------
+(() => {
+  let ultimo = '';
+  const app = () => document.getElementById('app');
+  const preso = () => { const a = app(); return !a || !a.textContent.trim() || !!a.querySelector('[data-arranque]'); };
+  const sess = { get(k) { try { return sessionStorage.getItem(k); } catch { return '1'; } }, set(k) { try { sessionStorage.setItem(k, '1'); } catch {} } };
+  function socorro() {
+    if (!preso()) return;
+    // 1.ª vez: deita fora só a cópia dos dados (a chave fica) e tenta sozinho
+    if (!sess.get('hub.socorro')) { sess.set('hub.socorro'); try { localStorage.removeItem('hub.cache'); } catch {} return location.reload(); }
+    const a = app(); if (!a) return location.reload();
+    a.innerHTML = '<div class="top" data-arranque><h1>Hub</h1></div><section class="card"><div class="big">Não consegui abrir</div><p class="sub" id="socMsg"></p><button class="btn wide" id="socRep">Tentar outra vez</button></section>';
+    document.getElementById('socMsg').textContent = ultimo || 'A app demorou demais a arrancar.';
+    document.getElementById('socRep').onclick = () => { try { sessionStorage.removeItem('hub.socorro'); } catch {} location.reload(); };
+  }
+  addEventListener('error', e => { ultimo = e.message || ultimo; if (preso()) setTimeout(socorro, 300); });
+  setTimeout(socorro, 25000);
+  // Ao voltar à app: se o ecrã ficou vazio, recarrega; se não, obriga o iPhone a desenhar outra vez
+  const voltar = () => {
+    if (document.visibilityState !== 'visible') return;
+    const a = app(); if (!a || !a.textContent.trim()) return location.reload();
+    document.body.style.opacity = '.999'; setTimeout(() => { document.body.style.opacity = ''; }, 60);
+  };
+  document.addEventListener('visibilitychange', voltar);
+  addEventListener('pageshow', e => { if (e.persisted) voltar(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
 
 <script>
 {
@@ -217,15 +247,20 @@ const lerNota = s => { s = String(s || '').trim().replace(',', '.'); if (!s) ret
 const cfg = () => store.get('cfg', null);
 async function gh(path, opts = {}) {
   const c = cfg();
+  // Só nas leituras: se a rede não responder em 20 s, desiste (numa gravação não, para não ficar em dúvida se guardou)
+  const ctl = opts.method ? null : new AbortController(), fim = ctl && setTimeout(() => ctl.abort(), 20000);
+  try {
   const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}${path}`, {
     ...opts,
     headers: { 'Authorization': `Bearer ${c.token}`, 'Accept': opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
                'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? {'Content-Type': 'application/json'} : {}) },
-    cache: 'no-store'
+    cache: 'no-store', ...(ctl ? { signal: ctl.signal } : {})
   });
   if (r.status === 404) return null;
   if (!r.ok) { const e = new Error(r.status === 401 ? 'chave inválida ou expirada' : r.status === 409 ? 'conflito' : `GitHub respondeu ${r.status}`); e.status = r.status; throw e; }
-  return opts.raw ? r.text() : r.json();
+  return await (opts.raw ? r.text() : r.json());
+  } catch (e) { throw e.name === 'AbortError' ? new Error('a rede não respondeu') : e; }
+  finally { clearTimeout(fim); }
 }
 const lerFicheiro = p => gh(`/contents/${encodeURI(p)}`, { raw: true });
 const listarPasta = async p => (await gh(`/contents/${encodeURI(p)}`)) || [];
@@ -284,7 +319,7 @@ const FICH = {
   sono: 'dados/whoop/sono.csv', rec: 'dados/whoop/recuperacao.csv', treinos: 'dados/whoop/treinos.csv', ciclos: 'dados/whoop/ciclos.csv', corpo: 'dados/whoop/corpo.csv',
   entregas: 'wiki/escola/entregas.md', avisos: 'wiki/escola/avisos.md', semana: 'wiki/eu/semana-tipo.md', horario: 'wiki/escola/horario.md'
 };
-let D = store.get('cache', {}), erroLig = '';
+let D = store.get('cache', {}) || {}, erroLig = '';
 async function carregar() {
   const chaves = Object.keys(FICH);
   const [txts, quandoCheckin, pend] = await Promise.all([Promise.all(chaves.map(k => lerFicheiro(FICH[k]))), ultimoCommit(FICH.checkin), listarPasta('raw/hub')]);
@@ -296,9 +331,10 @@ async function carregar() {
   novo.carregado = new Date().toISOString();
   D = novo; store.set('cache', D);
 }
-const json = t => { try { return JSON.parse(t || '{}'); } catch { return {}; } };
-const agenda = () => json(D.agenda);
-const escola = () => { const e = json(D.escola); e.disciplinas = e.disciplinas || []; e.avaliacoes = e.avaliacoes || []; e.periodos = e.periodos || []; return e; };
+const json = t => { try { const o = JSON.parse(t || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+const lista = v => Array.isArray(v) ? v.filter(Boolean) : [];
+const agenda = () => { const a = json(D.agenda); a.eventos = lista(a.eventos); return a; };
+const escola = () => { const e = json(D.escola); e.disciplinas = lista(e.disciplinas); e.avaliacoes = lista(e.avaliacoes); e.periodos = lista(e.periodos); return e; };
 const COR = { 'MAT-A': '#0a84ff', 'ECO-A': '#30b158', 'GEO-A': '#ff9f0a', 'POR': '#ff375f', 'ING': '#bf5af2', 'FIL': '#5e5ce6', 'EDF': '#00b8c4' };
 const corD = id => COR[id] || '#8e8e93';
 const nomeD = id => (escola().disciplinas.find(d => d.id === id) || {}).nome || id;
@@ -1124,8 +1160,13 @@ function mostrar() {
   $('#nav').innerHTML = VISTAS.map(([k, n]) => `<a href="#${k}" aria-label="${n}" title="${n}" class="${k === base ? 'on' : ''}"${k === base ? ' aria-current="page"' : ''}>${ICON[k]}</a>`).join('');
   CH = []; EV = [];
   const f = { hoje: vHoje, saude: vSaude, tempo: vTempo, escola: vEscola, testes: vTestes, notas: vNotas, captar: vCaptar, fecho: vFecho, siri: vSiri }[v];
-  $('#app').innerHTML = v.startsWith('disc-') ? vDisc(v.slice(5)) : (f || vHoje)();
-  ligarEventos(); ligarGraficos(); ligarCal();
+  // Se um ecrã falhar, os outros e o botão ↻ continuam a funcionar
+  try { $('#app').innerHTML = v.startsWith('disc-') ? vDisc(v.slice(5)) : (f || vHoje)(); ligarEventos(); ligarGraficos(); ligarCal(); }
+  catch (e) {
+    CH = []; EV = [];
+    $('#app').innerHTML = topo('Hub', '') + `<section class="card"><div class="big">Este ecrã falhou</div><p class="sub">${esc(e.message)}</p><p class="sub">Toca em ↻ para ir buscar os dados outra vez. Os outros separadores funcionam.</p></section>`;
+    ligarEventos();
+  }
 }
 async function atualizar() {
   try { await carregar(); erroLig = ''; }
@@ -1230,9 +1271,11 @@ async function verVersao() {
   try {
     const r = await fetch(location.pathname, { cache: 'reload' });   // 'reload' também refresca a cópia guardada pelo telemóvel
     if (!r.ok) return;
-    const novo = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('script');
-    const atual = document.querySelector('script');
-    if (!novo || !atual || novo.textContent === atual.textContent) return;
+    const codigo = d => [...d.querySelectorAll('script')].map(s => s.textContent).join('\n');
+    const txt = await r.text();
+    if (!txt.includes('id="app"') || !txt.trimEnd().endsWith('</html>')) return;   // página incompleta ou de outro sítio
+    const novo = codigo(new DOMParser().parseFromString(txt, 'text/html'));
+    if (!novo || novo === codigo(document)) return;
     const ocupado = iaOcupado || REC || !$('#sheet').classList.contains('hidden') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
     if (ocupado) return;
     const ult = +(sessionStorage.getItem('hub.recarga') || 0);
