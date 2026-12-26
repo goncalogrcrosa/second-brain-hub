@@ -363,7 +363,9 @@ function eventosDia(d) {
   const ds = hojeStr(d);
   const ev = (agenda().eventos || []).map(e => ({ ...e, ini: new Date(e.dia ? e.i + 'T00:00' : e.i), fim: new Date(e.dia ? e.i + 'T23:59' : (e.f || e.i)) })).filter(e => !isNaN(e.ini) && hojeStr(e.ini) === ds);
   const aulas = aulasDe(d).map(a => ({ t: nomeD(a.disc), disc: a.disc, sala: a.sala, ini: new Date(`${ds}T${a.ini}`), fim: new Date(`${ds}T${a.fim}`), aula: true }));
-  return [...ev, ...aulas].sort((a, b) => a.ini - b.ini);
+  // O calendário "Escola" também traz as aulas: fica só a do horário (tem a sala)
+  const repetida = e => e.c === 'escola' && aulas.some(a => +a.ini === +e.ini && String(e.t || '').startsWith(a.disc + ' ·'));
+  return [...ev.filter(e => !repetida(e)), ...aulas].sort((a, b) => a.ini - b.ini);
 }
 const proxEventos = () => { const o = []; for (let i = 0; i < 2; i++) { const d = new Date(); d.setDate(d.getDate() + i); o.push(...eventosDia(d)); } return o.filter(e => !e.dia); };
 const corEv = e => e.aula ? corD(e.disc) : corCal(e.c);
@@ -579,9 +581,9 @@ let T = [];
 function diaCard(d, n) {
   const l = coisasDia(d), eHoje = hojeStr(d) === hojeStr();
   const titulo = eHoje ? 'Hoje' : d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'short' });
-  const semAgenda = !eHoje && Math.abs(diasAte(hojeStr(d))) > 7;
+  const semAgenda = !eHoje && Math.abs(diasAte(hojeStr(d))) > 31;
   return `<section class="card"><h2>${esc(titulo[0].toUpperCase() + titulo.slice(1))} <span>${l.length || ''}</span></h2>
-    ${l.length ? `<ul class="tl">${l.map(e => evLi(e, eHoje ? n : null)).join('')}</ul>` : `<p class="empty">${semAgenda ? 'Sem eventos (o hub só recebe 7 dias do calendário).' : 'Dia livre.'}</p>`}
+    ${l.length ? `<ul class="tl">${l.map(e => evLi(e, eHoje ? n : null)).join('')}</ul>` : `<p class="empty">${semAgenda ? 'Sem eventos (o hub só recebe um mês do calendário).' : 'Dia livre.'}</p>`}
     <p class="foot">Calendário ${esc(fmtQuando(agenda().gerado))}</p></section>`;
 }
 function abrirTarefa(t) {
@@ -937,7 +939,7 @@ Como responder:
 
 Mapa do repositório:
 - memoria/agora.md (estado atual), memoria/hoje.md (último check-in), memoria/diario/AAAA-MM-DD.md (um por dia: check-in, fecho do dia, notas), memoria/semanas/AAAA-Wnn.md (revisões de domingo).
-- dados/agenda.json: eventos de hoje até daqui a 7 dias (i = início, f = fim; horas com Z estão em UTC: em Portugal é a mesma hora no inverno e mais 1 h no verão). Não tem as aulas: as aulas vêm de wiki/escola/horario.md e só há aulas nos dias dentro dos períodos de dados/escola.json.
+- dados/agenda.json: eventos de hoje até daqui a 31 dias (i = início, f = fim; horas com Z estão em UTC: em Portugal é a mesma hora no inverno e mais 1 h no verão). As aulas aparecem com c = escola, mas sem sala: as salas estão em wiki/escola/horario.md; só há aulas nos dias dentro dos períodos de dados/escola.json.
 - dados/escola.json: períodos, disciplinas, avaliações (testes e notas de 0 a 20; nota null = ainda sem nota).
 - wiki/escola/: horario.md (aulas e salas), entregas.md (trabalhos por entregar), avisos.md, e uma página por disciplina.
 - dados/whoop/: resumo.md, estado.md, hoje.md e tabelas CSV com uma linha por dia (sono.csv, recuperacao.csv, treinos.csv, ciclos.csv, corpo.csv).
