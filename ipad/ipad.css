@@ -23,9 +23,13 @@
 /* Margens do ecrã (barra do estado em cima, traço em baixo) e toque sem o realce cinzento */
 *{-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior:none}
-/* O fundo vai até ao topo, por baixo da barra do iPad (horas e bateria, sempre a branco): um sombreado leve deixa-as ler-se.
-   100vh porque, com esse fundo, 100% pode ficar mais curto do que o ecrã */
-html,body{height:100vh}.ceu{height:100vh;bottom:auto}
+/* A barra do iPad (horas e bateria) pode aparecer de duas maneiras, conforme o que o iPad guardou ao criar o ícone:
+   - à parte, por cima da página (margem 0): a altura é 100% e o fundo desvanece até à cor da barra, para não se notar o corte;
+   - sobre a página (margem > 0): o fundo vai até ao topo e um sombreado leve deixa ler as letras brancas.
+     Aí 100% pode ficar mais curto do que o ecrã; o min() acerta-o sem nunca passar do ecrã. */
+html{height:min(100vh,calc(100% + env(safe-area-inset-top)))}body{height:100%}
+.ceu{height:min(100vh,calc(100% + env(safe-area-inset-top)));bottom:auto;
+  --some:max(0px,calc(170px - env(safe-area-inset-top)*10));-webkit-mask-image:linear-gradient(transparent,#000 var(--some));mask-image:linear-gradient(transparent,#000 var(--some))}
 body::before{content:"";position:fixed;z-index:0;top:0;left:0;right:0;height:calc(env(safe-area-inset-top)*1.7);pointer-events:none;background:linear-gradient(rgba(44,42,84,.42),rgba(44,42,84,.26) 45%,transparent)}
 body{padding:max(var(--gap),calc(env(safe-area-inset-top) + 8px)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left))}
 button,.nav a,.item,.m{touch-action:manipulation}
