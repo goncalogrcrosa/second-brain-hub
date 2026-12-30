@@ -23,6 +23,10 @@
 /* Margens do ecrã (barra do estado em cima, traço em baixo) e toque sem o realce cinzento */
 *{-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior:none}
+/* O fundo vai até ao topo, por baixo da barra do iPad (horas e bateria, sempre a branco): um sombreado leve deixa-as ler-se.
+   100vh porque, com esse fundo, 100% pode ficar mais curto do que o ecrã */
+html,body{height:100vh}.ceu{height:100vh;bottom:auto}
+body::before{content:"";position:fixed;z-index:0;top:0;left:0;right:0;height:calc(env(safe-area-inset-top)*1.7);pointer-events:none;background:linear-gradient(rgba(44,42,84,.42),rgba(44,42,84,.26) 45%,transparent)}
 body{padding:max(var(--gap),calc(env(safe-area-inset-top) + 8px)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left))}
 button,.nav a,.item,.m{touch-action:manipulation}
 .co-mais{opacity:1}
@@ -50,7 +54,7 @@ body{grid-template-columns:72px minmax(0,1fr)}
   .conta .subs .item{padding:9px 10px;gap:8px}.subs .item .val{font-size:14.5px}
   .g-fin{grid-template-columns:1.2fr 1fr .8fr 1.15fr}
   .c-evo .cab .seg span{padding:7px 10px}.g-fin .c-evo h3{font-size:14.5px;letter-spacing:-.02em}
-  #f-leg{gap:5px;grid-template-columns:repeat(3,auto);justify-content:space-between}#f-leg div{font-size:10.5px;letter-spacing:-.02em;gap:2px 4px}#f-leg i{width:7px;height:7px}
+  #f-leg{gap:5px;grid-template-columns:repeat(3,auto);justify-content:space-between}#f-leg div{display:grid;grid-template-columns:auto 1fr;font-size:10.5px;letter-spacing:-.02em;gap:2px 4px}#f-leg b{grid-column:1/-1}#f-leg i{width:7px;height:7px}
   .m{grid-template-columns:50px 30px minmax(0,1fr) 26px auto;gap:10px}.m .ic{width:30px;height:30px}
   .m>span:nth-child(4){display:none}   /* a categoria vê-se ao tocar no movimento */
   .m .v{min-width:74px}
