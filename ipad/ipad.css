@@ -1,0 +1,77 @@
+/* Só o que muda no iPad. O resto do desenho vem do hub/pc. */
+
+/* Sem a Tertúlia (por agora) e sem o botão de ecrã inteiro (no iPad já abre assim) */
+.nav a[data-v="tertulia"],#c-ler,.b-ecra{display:none!important}
+.dupla{grid-column:span 2}
+
+/* Peças da ponte: ligar, recibo e avisos */
+.ip-fundo{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(15,16,18,.28);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.ip-ligar{background:#f4f5f7}
+.ip-caixa{width:min(440px,100%);max-height:100%;background:#fff;border-radius:30px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px -30px rgba(10,12,30,.4)}
+.ip-caixa h2{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.ip-caixa p{font-size:14px;line-height:1.5;color:var(--t2)}.ip-caixa p b{color:var(--t1);font-weight:600}
+.ip-caixa label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600}
+.ip-caixa input{font:500 16px var(--f);padding:12px 16px;border-radius:16px;border:1px solid rgba(15,16,18,.16);background:#fff;color:var(--t1)}
+.ip-caixa .ip-msg{color:#b3261e;min-height:21px}.ip-caixa small{color:var(--t2);font-size:12.5px}
+.ip-preto{font:600 15px var(--f);background:#111;color:#fff;border:0;border-radius:22px;padding:12px 22px}
+.ip-recibo .ip-caixa{width:min(760px,100%);height:100%;padding:18px}
+.ip-topo{display:flex;align-items:center;justify-content:space-between;font-size:17px}.ip-topo b{font-weight:600}
+.ip-pags{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.ip-pags canvas{display:block;width:100%;height:auto;margin-bottom:10px}
+.ip-aviso{position:fixed;z-index:70;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(560px,90vw);background:#111;color:#fff;font-size:14px;font-weight:500;line-height:1.4;border-radius:22px;padding:13px 20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.ip-aviso.on{opacity:1;transform:translate(-50%,0)}
+
+/* Margens do ecrã (barra do estado em cima, traço em baixo) e toque sem o realce cinzento */
+*{-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none}
+body{padding:max(var(--gap),calc(env(safe-area-inset-top) + 8px)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left))}
+button,.nav a,.item,.m{touch-action:manipulation}
+.co-mais{opacity:1}
+.ip-sem-rede .ligado .ponto{background:#f5a524!important;box-shadow:0 0 0 3px rgba(245,165,36,.2)!important}
+
+/* Barra lateral só com ícones (deitado e ao alto). O texto fica com tamanho 0: o VoiceOver continua a lê-lo */
+body{grid-template-columns:72px minmax(0,1fr)}
+.nav{padding:10px;gap:8px;align-items:center}
+.nav a,.nav a.ativo,.nav a:first-child{width:52px;height:52px;flex:none;padding:0;margin:0;justify-content:center;gap:0;font-size:0;border-radius:18px;position:relative}
+.nav a .i{width:23px;height:23px}
+.nav a .c{position:absolute;top:0;right:-4px;margin:0;font-size:9px;line-height:1.3;padding:1px 4px;background:#4a4d54;color:#fff}
+.fecho{padding:10px;align-items:center}.fecho h4{display:none}
+.fecho .btn{width:52px;height:52px;padding:0;gap:0;display:grid;place-items:center;border-radius:18px;font-size:0}.fecho .btn span{font-size:0;position:absolute}
+.ligado{padding:14px 0;justify-content:center;gap:0}.ligado span:not(.ponto),.ligado small{font-size:0;position:absolute}
+
+/* Textos que não cabiam nos cartões mais estreitos */
+.cab .sub,.item b,.item small{overflow:hidden;text-overflow:ellipsis}
+.pilulas .pil{padding-right:18px}
+.co-hoje .co-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1300px){
+  .w .legenda{font-size:12px;letter-spacing:-.01em}
+  #f-aut{display:none}
+  .leg div{font-size:11px;gap:2px 5px;overflow:hidden}.leg b{font-size:14px}
+  .item{padding:10px 14px;gap:11px}
+  .conta .subs .item{padding:9px 10px;gap:8px}.subs .item .val{font-size:14.5px}
+  .g-fin{grid-template-columns:1.2fr 1fr .8fr 1.15fr}
+  .c-evo .cab .seg span{padding:7px 10px}.g-fin .c-evo h3{font-size:14.5px;letter-spacing:-.02em}
+  #f-leg{gap:5px;grid-template-columns:repeat(3,auto);justify-content:space-between}#f-leg div{font-size:10.5px;letter-spacing:-.02em;gap:2px 4px}#f-leg i{width:7px;height:7px}
+  .m{grid-template-columns:50px 30px minmax(0,1fr) 26px auto;gap:10px}.m .ic{width:30px;height:30px}
+  .m>span:nth-child(4){display:none}   /* a categoria vê-se ao tocar no movimento */
+  .m .v{min-width:74px}
+  .al-no b{font-size:10.5px;letter-spacing:-.02em}
+  .al-tog b{font-size:12.5px}.al-hab{padding:7px 8px}
+  .es-pain button{padding-left:10px;padding-right:10px}
+}
+
+/* Ao alto: os cartões arrumam-se em duas colunas */
+@media (max-width:1000px){
+  body{--gap:16px;--pad:18px}
+  h1{font-size:44px}.topo{gap:12px}.pilulas{gap:8px}.pil{padding:8px 14px 8px 8px;gap:9px}.pil b{font-size:17px}
+  .grelha{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.35fr) minmax(0,.9fr)}
+  .dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+
+  .g-fin,.g-corpo{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:28px}
+  .g-fin{grid-template-rows:280px 310px 290px 440px}.g-fin .palco-conta .banco{width:210px!important}
+  .g-fin .conta{grid-column:1;grid-row:1/3}.g-fin .c-cash{grid-column:2;grid-row:1}.g-fin>section:nth-of-type(4){grid-column:2;grid-row:2}
+  .g-fin .c-evo{grid-column:1/3;grid-row:3}.g-fin .c-mov{grid-column:1/3;grid-row:4}
+  .m{grid-template-columns:76px 32px minmax(0,1fr) auto 30px 92px;gap:12px}.m>span:nth-child(4){display:block}
+  .g-corpo{grid-template-rows:590px 300px 370px}.co-hoje .co-mini{grid-template-columns:repeat(4,minmax(0,1fr))}.co-hoje .co-mini div{padding:7px 7px}.co-tend{justify-content:space-evenly}
+  .g-corpo .co-hoje{grid-column:1;grid-row:1}.g-corpo>section:nth-of-type(3){grid-column:2;grid-row:1}
+  .g-corpo .c-evo{grid-column:1/3;grid-row:2}.g-corpo .co-baixo{grid-column:1/3;grid-row:3}
+}
