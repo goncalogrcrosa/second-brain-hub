@@ -47,7 +47,8 @@ async function gh(cam, { metodo = 'GET', corpo, cru, limite = 20000 } = {}) {
     } catch { throw new Erro(0, 'sem rede'); }
     if (!r.ok) {
       if (r.status === 401) { rede('chave'); throw new Erro(401, 'a chave do GitHub é inválida ou expirou'); }
-      throw new Erro(r.status, r.status === 403 ? 'a chave não tem autorização para isto' : `o GitHub respondeu ${r.status}`);
+      const dito = await r.json().then(j => String(j.message || ''), () => '');
+      throw Object.assign(new Erro(r.status, r.status === 403 ? 'a chave não tem autorização para isto' : `o GitHub respondeu ${r.status}`), { dito });
     }
     try { return r.status === 204 ? null : cru ? await r.arrayBuffer() : await r.json(); } catch { throw new Erro(0, 'a ligação caiu a meio'); }
   } finally { clearTimeout(fim); }
@@ -199,7 +200,8 @@ const POST = {
       const u = await corridas();
       await gh('/actions/workflows/sincronizar.yml/dispatches', { metodo: 'POST', corpo: { ref: RAMO } });
       sinc = { t: Date.now(), antes: u && u.id };
-    } catch (e) { aviso(e.codigo === 403 || e.codigo === 404 ? 'Para sincronizar daqui, a chave precisa de Actions: Read and write.' : 'Não consegui sincronizar: ' + e.message); throw e; }
+    } catch (e) { if (e.codigo === 403 && !/rate limit/i.test(e.dito) || e.codigo === 404) ligar(`O GitHub não deixou sincronizar com a chave guardada neste iPad (${e.codigo}${e.dito ? ': ' + e.dito : ''}). Cola aqui a chave que tem Actions em Read and write.`, true);
+      else aviso('Não consegui sincronizar: ' + e.message); throw e; }
     return { aCorrer: true };
   },
   async fecho(q, t) {
@@ -323,24 +325,29 @@ function rede(s) {
 const quando = fn => document.readyState !== 'loading' ? fn() : addEventListener('DOMContentLoaded', fn, { once: true });
 
 /* ---------- Ligar ao GitHub (só da primeira vez) ---------- */
-function ligar(erro) {
+function ligar(erro, trocar) {
   if (document.querySelector('.ip-ligar')) return;
   const c = cfg() || {}, dono = c.owner || (/\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] : '');
   const f = document.createElement('div'); f.className = 'ip-fundo ip-ligar';
-  f.innerHTML = `<form class="ip-caixa"><h2>Ligar o hub</h2>
-    <p>Uma vez só. Cria a chave em github.com → Settings → Developer settings → Fine-grained tokens, só para o repositório <b>second-brain</b>, com <b>Contents</b> e <b>Actions</b> em Read and write.</p>
+  f.innerHTML = `<form class="ip-caixa"><h2>${trocar ? 'Trocar a chave' : 'Ligar o hub'}</h2>
+    <p>${trocar ? 'A nova fica no lugar da antiga.' : 'Uma vez só.'} Cria a chave em github.com → Settings → Developer settings → Fine-grained tokens, só para o repositório <b>second-brain</b>, com <b>Contents</b> e <b>Actions</b> em Read and write.</p>
     <label>Utilizador do GitHub<input name="o" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
     <label>Repositório<input name="r" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
     <label>Chave<input name="k" type="password" autocomplete="off" required></label>
-    <p class="ip-msg" role="status"></p><button class="ip-preto">Ligar</button>
+    <p class="ip-msg" role="status"></p><button class="ip-preto">${trocar ? 'Trocar' : 'Ligar'}</button>${trocar ? '<button type="button" class="ip-nao">Agora não</button>' : ''}
     <small>A chave fica guardada só neste iPad.</small></form>`;
   const q = n => f.querySelector(`[name=${n}]`), msg = f.querySelector('.ip-msg'); q('o').value = dono; q('r').value = c.repo || 'second-brain'; msg.textContent = erro || '';
+  if (trocar) f.querySelector('.ip-nao').onclick = () => f.remove();
   f.firstChild.onsubmit = async ev => {
     ev.preventDefault(); msg.textContent = 'A ligar…';
     const n = { owner: q('o').value.trim(), repo: q('r').value.trim(), token: q('k').value.trim() };
     try {
       const r = await redeReal(`${API}/repos/${encodeURIComponent(n.owner)}/${encodeURIComponent(n.repo)}/contents/dados?ref=${RAMO}`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + n.token, Accept: 'application/vnd.github+json' } });
       if (!r.ok) { msg.textContent = r.status === 401 ? 'Esta chave não é válida.' : r.status === 404 || r.status === 403 ? 'A chave não chega a este repositório. Confirma o nome e a permissão Contents.' : `O GitHub respondeu ${r.status}.`; return; }
+      if (trocar) {
+        const a = await redeReal(`${API}/repos/${encodeURIComponent(n.owner)}/${encodeURIComponent(n.repo)}/actions/workflows/sincronizar.yml/runs?per_page=1`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + n.token, Accept: 'application/vnd.github+json' } });
+        if (!a.ok) { msg.textContent = `Esta chave também não tem Actions (${a.status}). A antiga continua guardada.`; return; }
+      }
     } catch { msg.textContent = 'Sem rede. Tenta outra vez.'; return; }
     localStorage.setItem('hub.cfg', JSON.stringify(n));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

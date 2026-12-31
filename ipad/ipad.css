@@ -17,6 +17,7 @@
 .ip-recibo .ip-caixa{width:min(760px,100%);height:100%;padding:18px}
 .ip-topo{display:flex;align-items:center;justify-content:space-between;font-size:17px}.ip-topo b{font-weight:600}
 .ip-pags{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.ip-pags canvas{display:block;width:100%;height:auto;margin-bottom:10px}
+.ip-nao{border:0;background:none;color:var(--t2);font:600 14px var(--f);padding:12px;min-height:44px}
 .ip-aviso{position:fixed;z-index:70;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(560px,90vw);background:#111;color:#fff;font-size:14px;font-weight:500;line-height:1.4;border-radius:22px;padding:13px 20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .ip-aviso.on{opacity:1;transform:translate(-50%,0)}
 
