@@ -783,6 +783,7 @@ main[hidden]{display:none}
 @media (max-height:780px){.le-graf{height:112px}.le-caixa{padding:22px 24px;gap:10px}}
 </style>
 <link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="agenda.css">
 <link rel="stylesheet" href="ipad.css">
 <script src="ponte.js"></script>
 </head>
@@ -848,7 +849,7 @@ main[hidden]{display:none}
     <a data-v="escola"><svg class="i"><use href="#i-escola"/></svg>Escola<span class="c" id="n-escola"></span></a>
     <a data-v="financas"><svg class="i"><use href="#i-cartao"/></svg>Finanças<span class="c" id="n-fin"></span></a>
     <a data-v="tertulia"><svg class="i"><use href="#i-livro"/></svg>Tertúlia</a>
-    <a><svg class="i"><use href="#i-cal"/></svg>Agenda</a>
+    <a data-v="agenda"><svg class="i"><use href="#i-cal"/></svg>Agenda</a>
   </nav>
   <div class="fecho escuro">
     <h4>Fecho do dia</h4>
@@ -933,7 +934,7 @@ main[hidden]{display:none}
 
     <div class="dupla">
       <section class="cartao vidro ag">
-        <div class="cab" style="margin-bottom:12px"><div><h3>Agenda</h3><div class="sub">Próximos 7 dias</div></div><span class="seta"><svg class="i" style="width:14px"><use href="#i-seta"/></svg></span></div>
+        <div class="cab" style="margin-bottom:12px"><div><h3>Agenda</h3><div class="sub">Próximos 7 dias</div></div><a class="seta" href="#agenda" title="Abrir Agenda"><svg class="i" style="width:14px"><use href="#i-seta"/></svg></a></div>
         <div class="semana" id="semana"></div>
         <div class="eventos" id="eventos"></div>
       </section>
@@ -1087,6 +1088,20 @@ main[hidden]{display:none}
   </div>
   <div class="topo"><h1><span>A tua</span> escola</h1><div class="es-segs"><div class="seg vidro" id="es-per"></div><div class="seg vidro" id="es-vista"></div></div></div>
   <div class="g-esc" id="es-corpo"></div>
+</main>
+
+<main id="v-agenda" hidden>
+  <div class="barra">
+    <span class="lab data-hoje"></span>
+    <div class="canto"><span class="tempo vidro" tabindex="0" aria-label="Previsão do tempo"><svg class="i"><use href="#t-nuvem"/></svg><b>--°</b></span><span class="relogio vidro" tabindex="0" aria-label="Hora e dia"><b>--:--</b></span><button class="b-ecra vidro" title="Ecrã inteiro"><svg class="i"><use href="#i-ecra"/></svg></button><span class="perfil vidro"><span class="avatar">G</span>Gonçalo</span></div>
+  </div>
+<div class="topo"><h1><span>A tua</span> agenda</h1><button class="ag-hoje vidro" data-ag-hoje>Hoje</button></div>
+<div class="g-ag">
+  <section class="e-vidro ag-dia"><div class="cab"><div><h3 id="ag-dt"></h3><div class="sub" id="ag-ds"></div></div><div class="ag-nav"><button class="esq" data-ag-d="-1" aria-label="Dia anterior"><svg class="i"><use href="#i-dir"/></svg></button><button data-ag-d="1" aria-label="Dia seguinte"><svg class="i"><use href="#i-dir"/></svg></button></div></div><div class="ag-l" id="ag-dl"></div></section>
+  <section class="cartao vidro ag-mes"><div class="cab"><div><h3 id="ag-mt"></h3><div class="es-lgd"><span><i style="background:#2b8cff"></i>Escola</span><span><i style="background:#8a5cff"></i>Rumo</span><span><i style="background:#18c964"></i>Pessoal</span></div></div>
+    <div class="es-cabd"><div class="mesnav vidro"><button class="esq" id="ag-ma" data-ag-m="-1" aria-label="Mês anterior"><svg class="i"><use href="#i-dir"/></svg></button><button id="ag-ms" data-ag-m="1" aria-label="Mês seguinte"><svg class="i"><use href="#i-dir"/></svg></button></div><button class="es-mais" data-ag-novo aria-label="Marcar teste ou avaliação"><svg class="i"><use href="#i-mais"/></svg></button></div></div><div class="ag-g" id="ag-g"></div></section>
+  <section class="cartao vidro ag-prox"><div class="cab"><div><h3>A seguir</h3><div class="sub">Fora da rotina</div></div></div><div class="ag-l" id="ag-pl"></div></section>
+</div>
 </main>
 <div class="modal" id="modal-esc"><form class="caixa" id="f-esc" autocomplete="off"></form></div>
 
@@ -1454,7 +1469,7 @@ function desenhar(){
   const blocos=[cartoesWhoop,cartaoRumo,pilulas,cartaoAvisos,cartaoFin,cartaoLer,cartaoAgenda,cartaoMail,contadores,botaoFecho,paginaFin,cartaoCP,paginaCorpo,paginaTert,paginaEscola];
   for(const f of blocos){try{f()}catch(e){console.error(f.name,e)}}
   caberTudo();
-  dispatchEvent(new Event('desenhado'));   // o iPad (hub/ipad/abrir.js) desenha a seguir o que é só dele
+  dispatchEvent(new Event('desenhado'));   // a Agenda (agenda.js) e o iPad (hub/ipad/abrir.js) desenham a seguir
 }
 // Os textos reais têm tamanhos diferentes: esconde os últimos itens que não cabem, em vez de os cortar
 function caber(caixa,item){
@@ -2823,6 +2838,7 @@ $('#ln-apagar').onclick=async()=>{const it=lnEdit,n=it.notas.length;if(!confirm(
 
 </script>
 <script src="escola.js"></script>
+<script src="agenda.js"></script>
 <script src="abrir.js"></script>
 <script>
 /* ---------- Navegação entre páginas ---------- */
