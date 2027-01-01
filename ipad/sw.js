@@ -1,6 +1,6 @@
 // Guarda a app do hub no iPad, para abrir sem rede. Só os ficheiros da app e a letra: os dados e a chave não passam por aqui.
 // VERSAO e FICHEIROS são preenchidos pelo montar-ipad.sh.
-const VERSAO = '3e55644dfcb0', FICHEIROS = ["cartao-cp.svg","cartao-debito.png","cartao-debito.svg","escola.css","escola.js","icone-192.png","icone-32.png","icone-48.png","icone-512.png","icone.svg","index.html","ipad.css","manifest.json","pdfjs-worker.js","pdfjs.js","ponte.js","whoop.png"];
+const VERSAO = 'e3a943f6f9ec', FICHEIROS = ["abrir.js","cartao-cp.svg","cartao-debito.png","cartao-debito.svg","escola.css","escola.js","icone-192.png","icone-32.png","icone-48.png","icone-512.png","icone.svg","index.html","ipad.css","manifest.json","pdfjs-worker.js","pdfjs.js","ponte.js","whoop.png"];
 const COFRE = 'hub-ipad-' + VERSAO, LETRA = 'hub-ipad-letra';
 const BASE = self.registration.scope;
 

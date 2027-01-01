@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://cdn.fontshare.com data:; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://api.open-meteo.com https://api.fontshare.com https://cdn.fontshare.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://cdn.fontshare.com data:; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://api.fontshare.com https://cdn.fontshare.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1454,6 +1454,7 @@ function desenhar(){
   const blocos=[cartoesWhoop,cartaoRumo,pilulas,cartaoAvisos,cartaoFin,cartaoLer,cartaoAgenda,cartaoMail,contadores,botaoFecho,paginaFin,cartaoCP,paginaCorpo,paginaTert,paginaEscola];
   for(const f of blocos){try{f()}catch(e){console.error(f.name,e)}}
   caberTudo();
+  dispatchEvent(new Event('desenhado'));   // o iPad (hub/ipad/abrir.js) desenha a seguir o que é só dele
 }
 // Os textos reais têm tamanhos diferentes: esconde os últimos itens que não cabem, em vez de os cortar
 function caber(caixa,item){
@@ -1504,22 +1505,26 @@ function proximaSub(){
     if(!melhor||quando<melhor.quando)melhor={nome,valor,quando}}
   return melhor;
 }
-function cartaoAvisos(){
+// ab: o que o aviso abre ao tocar (usado no iPad, em hub/ipad/abrir.js)
+function listaAvisos(){
   const av=[],s=sonoUltimo(),atraso=atrasoDeitar(s),f=D.json('fin'),esc_=D.json('escola'),ent=entregas(),l=leitura();
   const hojeS=dia(new Date());
-  if(D.estado&&!/a funcionar/.test(D.estado))av.push({p:0,ic:'pulso',b:'Whoop parada',s:'Clica em sincronizar'});
+  if(D.estado&&!/a funcionar/.test(D.estado))av.push({p:0,ic:'pulso',ab:'estado',b:'Whoop parada',s:'Clica em sincronizar'});
   if(esc_&&esc_.avaliacoes){const lim=new Date();lim.setDate(lim.getDate()+3);
     esc_.avaliacoes.filter(a=>a.nota==null&&a.data>=hojeS&&a.data<=dia(lim)).sort((a,b)=>a.data<b.data?-1:1).forEach(a=>{
-      const d=new Date(a.data+'T12:00');av.push({p:1,ic:'escola',b:`${a.tipo} de ${discCurta(a.disc)}`,s:a.data===hojeS?'Hoje':`${SEM3[d.getDay()]} ${d.getDate()}`})})}
-  if(atraso>0)av.push({p:2,ic:'lua',b:`Cama às ${cama()}`,s:`Ontem: ${s.deitar.slice(11,16)}`});
+      const d=new Date(a.data+'T12:00');av.push({p:1,ic:'escola',ab:'disc|'+a.disc,b:`${a.tipo} de ${discCurta(a.disc)}`,s:a.data===hojeS?'Hoje':`${SEM3[d.getDay()]} ${d.getDate()}`})})}
+  if(atraso>0)av.push({p:2,ic:'lua',ab:'sono',b:`Cama às ${cama()}`,s:`Ontem: ${s.deitar.slice(11,16)}`});
   const sub=proximaSub();
-  if(f&&sub&&f.saldo.disponivel<sub.valor)av.push({p:3,ic:'euro',b:'Saldo curto',s:`${sub.nome}: ${eur(sub.valor)} € a ${sub.quando.getDate()} ${MESES[sub.quando.getMonth()]}`});
-  if(ent.length){const ds=[...new Set(ent.map(e=>e.disc))];av.push({p:4,ic:'tarefa',b:ent.length===1?'1 entrega':`${ent.length} entregas`,s:listaPT(ds)})}
-  if(f&&f.mes&&f.mes.por_classificar>0)av.push({p:5,ic:'euro',b:f.mes.por_classificar===1?'1 gasto':`${f.mes.por_classificar} gastos`,s:'por classificar'});
+  if(f&&sub&&f.saldo.disponivel<sub.valor)av.push({p:3,ic:'euro',ab:'financas',b:'Saldo curto',s:`${sub.nome}: ${eur(sub.valor)} € a ${sub.quando.getDate()} ${MESES[sub.quando.getMonth()]}`});
+  if(ent.length){const ds=[...new Set(ent.map(e=>e.disc))];av.push({p:4,ic:'tarefa',ab:'entregas',b:ent.length===1?'1 entrega':`${ent.length} entregas`,s:listaPT(ds)})}
+  if(f&&f.mes&&f.mes.por_classificar>0)av.push({p:5,ic:'euro',ab:'gastos',b:f.mes.por_classificar===1?'1 gasto':`${f.mes.por_classificar} gastos`,s:'por classificar'});
   if(!window.HUB&&l&&l.hoje&&!l.hoje.folga&&!l.hoje.lido)av.push({p:6,ic:'livro',b:'Leitura de hoje',s:l.hoje.tema});
-  av.sort((a,b)=>a.p-b.p);
+  return av.sort((a,b)=>a.p-b.p);
+}
+function cartaoAvisos(){
+  const av=listaAvisos();
   $('#av-sub').textContent=av.length?`${Math.min(3,av.length)} de ${av.length} para hoje`:'Nada para hoje';
-  $('#avisos').innerHTML=av.length?av.slice(0,3).map(a=>`<div class="item"><span class="ic"><svg class="i"><use href="#i-${a.ic}"/></svg></span><div><b>${esc(a.b)}</b><small>${esc(a.s)}</small></div></div>`).join('')
+  $('#avisos').innerHTML=av.length?av.slice(0,3).map(a=>`<div class="item" data-ab="${esc(a.ab||'')}"><span class="ic"><svg class="i"><use href="#i-${a.ic}"/></svg></span><div><b>${esc(a.b)}</b><small>${esc(a.s)}</small></div></div>`).join('')
     :'<div class="vazio">Tudo em dia.</div>';
 }
 const CATS={poupanca:'Poupança',taxas:'Taxas do banco','cuidados-pessoais':'Cuidados pessoais',levantamento:'Levantamentos',compras:'Compras',outro:'Outro',subscricoes:'Subscrições',transporte:'Transporte','por-classificar':'Por classificar',ginasio:'Ginásio',comida:'Comida',lazer:'Lazer',escola:'Escola',roupa:'Roupa',saude:'Saúde',presentes:'Presentes',outros:'Outros'};
@@ -1561,13 +1566,13 @@ function cartaoAgenda(){
   for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const ds=dia(d);
     const doDia=evs.filter(e=>e.todo?(ds>=dia(e.ini)&&ds<dia(e.fim)):dia(e.ini)===ds);
     const fer=doDia.some(e=>e.c==='feriado'),marca=doDia.some(e=>e.c!=='feriado'&&diasPorTitulo[e.t].size<4);
-    h+=`<div class="${i===0?'hoje':''} ${fer?'fer':''}"><span class="lab">${SEM3[d.getDay()]}</span><b>${d.getDate()}</b><em class="${marca?'l':''}"></em></div>`}
+    h+=`<div class="${i===0?'hoje':''} ${fer?'fer':''}" data-dia="${ds}"><span class="lab">${SEM3[d.getDay()]}</span><b>${d.getDate()}</b><em class="${marca?'l':''}"></em></div>`}
   $('#semana').innerHTML=h;
   const vistos=new Set(),prox=evs.filter(e=>e.fim>agora).sort((a,b)=>a.ini-b.ini).filter(e=>!vistos.has(e.t)&&vistos.add(e.t)).slice(0,3);
   const quando=e=>{const ds=dia(e.ini),hj=dia(agora),am=new Date(base);am.setDate(am.getDate()+1);
     const hora=e.todo?'':` ${pad(e.ini.getHours())}:${pad(e.ini.getMinutes())}`;
     if(ds===hj||(e.todo&&e.ini<=agora))return'Hoje'+hora;if(ds===dia(am))return'Amanhã'+hora;return`${SEM3[e.ini.getDay()]} ${e.ini.getDate()}${hora}`};
-  $('#eventos').innerHTML=prox.length?prox.map(e=>`<div class="ev"><i style="background:${CORES_CAL[e.c]||'#9a9ca1'}"></i>${esc(e.t)}<span>${quando(e)}</span></div>`).join('')
+  $('#eventos').innerHTML=prox.length?prox.map(e=>`<div class="ev" data-dia="${e.ini<agora?dia(agora):dia(e.ini)}"><i style="background:${CORES_CAL[e.c]||'#9a9ca1'}"></i>${esc(e.t)}<span>${quando(e)}</span></div>`).join('')
     :'<div class="vazio">Nada marcado</div>';
 }
 function avisosClassroom(){return(D.avisos||'').split('\n').map(l=>l.match(/^- (\d{4}-\d{2}-\d{2}) · ([^·]+) · ([^·]+) · (.+)$/)).filter(Boolean)
@@ -2412,7 +2417,7 @@ $('#cp-cancelar').onclick=()=>modalCP.classList.remove('aberto');modalCP.onclick
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modalCP.classList.remove('aberto')});
 /* ---------- Relógio e ecrã inteiro (canto de cima) ---------- */
 function relogio(){const d=new Date(),t=pad(d.getHours())+':'+pad(d.getMinutes());document.querySelectorAll('.relogio').forEach(e=>{const b=e.querySelector('b');if(b.textContent!==t)b.textContent=t})}
-relogio();setInterval(relogio,1000);
+if(!window.HUB){relogio();setInterval(relogio,1000)}   // no iPad não há horas nem tempo (o iPad já os mostra)
 // Ecrã inteiro = janela do Edge em modo quiosque (sem o X do browser). Aberta e fechada pelo servidor.
 const EM_QUIOSQUE=new URLSearchParams(location.search).get('quiosque')==='1';
 document.querySelectorAll('.b-ecra').forEach(b=>{b.title=EM_QUIOSQUE?'Sair do ecrã inteiro':'Ecrã inteiro';b.querySelector('use').setAttribute('href',EM_QUIOSQUE?'#i-ecra-sair':'#i-ecra');
@@ -2499,7 +2504,7 @@ document.querySelectorAll('.tempo,.relogio').forEach(e=>{e.onmouseenter=e.onfocu
 popEl.onmouseenter=()=>clearTimeout(popFecha);popEl.onmouseleave=adiarPop;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharPop()});addEventListener('hashchange',fecharPop);addEventListener('resize',fecharPop);
 setInterval(()=>{if(popAberto==='hora')encherPop()},1000);
-tempo();setInterval(tempo,30*60*1000);
+if(!window.HUB){tempo();setInterval(tempo,30*60*1000)}
 /* ---------- Tertúlia ---------- */
 const ICO_TE={"📰":"te-jornal","📚":"i-livro","🔎":"te-lupa","🎤":"te-micro","🎧":"te-fones","💡":"te-ideia"};
 const icTe=t=>ICO_TE[t]?`<svg class="i"><use href="#${ICO_TE[t]}"/></svg>`:esc(t||"•");
@@ -2818,9 +2823,10 @@ $('#ln-apagar').onclick=async()=>{const it=lnEdit,n=it.notas.length;if(!confirm(
 
 </script>
 <script src="escola.js"></script>
+<script src="abrir.js"></script>
 <script>
 /* ---------- Navegação entre páginas ---------- */
-const VISTAS=["inicio","financas","corpo","escola"];
+const VISTAS=["inicio","financas","corpo","escola","agenda"];
 function mostrarVista(){
   const v=VISTAS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
   VISTAS.forEach(x=>$('#v-'+x).hidden=x!==v);
