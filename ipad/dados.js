@@ -164,13 +164,15 @@ const eventos = () => uma('evs', () => ((json('agenda') || {}).eventos || []).ma
   return { ds, ate: todo ? mais(e.f, -1) : ds, todo, ini, fim: todo ? 0 : ini + Math.round((b - a) / 6e4), c: e.c, bruto: e.t, t: semEmoji(e.t).replace(/\s*\(\/\w+\)/, '').trim() }; }));
 function diaDe(ds) { return uma('dia:' + ds + comCarro(ds), () => montarDia(ds)); }
 function montarDia(ds) {
-  const ag = json('agenda'), cobre = ag && ds >= ag.gerado.slice(0, 10) && ds <= mais(ag.gerado, 31), evs = eventos().filter(e => e.ds <= ds && e.ate >= ds), hor = aulasHorario(ds), l = [], topo = [];
+  const ag = json('agenda'), cobre = ag && ds >= ag.gerado.slice(0, 10) && ds <= mais(ag.gerado, 31), evs = eventos().filter(e => e.ds <= ds && e.ate >= ds), hor = aulasHorario(ds), l = [], topo = [], semHora = linhaSemana('Ginásio', ds).match(/^\s*(.+?),? sem hora fixa/i);
+  let flex = null; // ginásio sem hora fixa (semana-tipo): não ocupa horas, fica à parte
   const eAula = e => e.c === 'escola' && !e.todo && e.t.match(/^([A-Z]{2,4}(?:-A)?) · (.+)$/);
   const nova = a => { const t = docEsc().avaliacoes.find(x => x.data === ds && x.disc === a.disc && !a.opc); l.push({ tipo: 'aula', ini: a.ini, fim: a.fim, disc: a.disc, t: nomeD(a.disc), s: a.opc ? 'Aula de dúvidas, voluntária' : sala(a.sala), opc: a.opc, teste: t ? t.tipo : '' }); };
   if (cobre) evs.forEach(e => { const m = eAula(e); if (!m) return; const b = hor.find(a => a.ini === e.ini && a.disc === m[1]); nova({ disc: m[1], ini: e.ini, fim: e.fim, sala: b && b.sala, opc: /dúvidas|apoio/i.test(m[2]) }); });
   else hor.forEach(nova);
   evs.forEach(e => { if (eAula(e)) return;
     if (e.todo) { if (e.c === 'feriado') topo.push({ t: e.t, tipo: 'feriado' }); else if (!/📌|📝/u.test(e.bruto)) topo.push({ t: e.t, tipo: 'outro' }); return; }
+    if (/ginásio/i.test(e.t) && semHora) { flex = { tipo: 'ginasio', t: 'Ginásio', q: semHora[1].toLowerCase(), feito: treinos().some(t => t.gin && t.data === ds) }; return; }
     if (/ginásio/i.test(e.t)) return l.push({ tipo: 'ginasio', ini: e.ini, fim: e.fim, t: 'Ginásio', s: '' });
     if (/^fecho do dia/i.test(e.t)) return l.push({ tipo: 'fecho', ini: e.ini, fim: e.fim, t: 'Fecho do dia', s: 'Telemóvel fora do quarto' });
     l.push({ tipo: 'outro', ini: e.ini, fim: e.fim, t: e.t, s: '', passe: /^passe/i.test(e.t) }); });
@@ -195,7 +197,7 @@ function montarDia(ds) {
   // Cada tempo livre leva uma sugestão: as janelas maiores ficam com o mais importante
   const livres = l.filter(x => x.tipo === 'livre').sort((a, b) => (b.fim - b.ini) - (a.fim - a.ini)), c = sugestoes(ds);
   livres.forEach((x, i) => { x.sug = (x.fim - x.ini < 45 && c.find(y => y.leve)) || c[i % Math.max(1, c.length)] || null; });
-  return { ds, l, topo, escola, chegada, volta, casa, primeira: escola ? fixas.find(x => x.tipo === 'aula') : null, fecho: l.find(x => x.tipo === 'fecho') };
+  return { ds, l, topo, flex, escola, chegada, volta, casa, primeira: escola ? fixas.find(x => x.tipo === 'aula') : null, fecho: l.find(x => x.tipo === 'fecho') };
 }
 const ida = ch => { const l = (D.transportes || '').split('\n').find(l => /^\| \*\*/.test(l) && l.includes('⭐')); if (!l) return ''; const c = l.split('|').map(x => x.replace(/\*/g, '').trim()); return `${c[3].replace(/\s*\(.*/, '')} às ${c[1]}, chega às ${c[2]}`; };
 
@@ -223,7 +225,7 @@ function preparar(ds) {
   docEsc().pendentes.filter(x => !x.feito && x.data <= ds && d.l.some(a => a.tipo === 'aula' && a.disc === x.disc)).forEach(x => l.push({ k: 'p' + x.id, t: x.txt, s: nomeD(x.disc) }));
   l.push({ k: 'mochila', t: 'Mochila', s: [...new Set(d.l.filter(a => a.tipo === 'aula' && !a.opc && a.disc !== 'EDF').map(a => curtaD(a.disc)))].join(', ') });
   if (d.l.some(a => a.disc === 'EDF')) l.push({ k: 'edf', t: 'Equipamento de Educação Física', s: '' });
-  if (d.l.some(a => a.tipo === 'ginasio')) l.push({ k: 'gin', t: 'Saco do ginásio', s: '' });
+  if (d.flex || d.l.some(a => a.tipo === 'ginasio')) l.push({ k: 'gin', t: 'Saco do ginásio', s: '' });
   l.push({ k: 'comida', t: 'Almoço e lanche', s: '' });
   return l;
 }
@@ -232,7 +234,7 @@ function proximosDias(n) {
   const o = [];
   for (let i = 1; i <= n; i++) { const ds = mais(hojeS(), i), d = diaDe(ds), x = [...d.topo.map(t => ({ ...t, h: '' })), ...d.l.filter(a => a.tipo === 'outro' || a.teste).map(a => ({ ...a, t: a.teste ? `${a.teste}: ${a.t}` : a.t, h: hm(a.ini) }))];
     const au = d.l.filter(a => a.tipo === 'aula' && !a.opc), g = d.l.find(a => a.tipo === 'ginasio');
-    o.push({ ds, x, r: [au.length ? `Aulas das ${hm(au[0].ini)} às ${hm(Math.max(...au.map(a => a.fim)))}` : '', g ? `ginásio às ${hm(g.ini)}` : ''].filter(Boolean).join(', ') }); }
+    o.push({ ds, x, r: [au.length ? `Aulas das ${hm(au[0].ini)} às ${hm(Math.max(...au.map(a => a.fim)))}` : '', g ? `ginásio às ${hm(g.ini)}` : d.flex ? `ginásio ${d.flex.q}` : ''].filter(Boolean).join(', ') }); }
   return o;
 }
 

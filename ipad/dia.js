@@ -10,9 +10,11 @@ function linhaDia(x, ds, m) {
   const g = a ? 'button' : 'div';
   return `<${g} class="hr c-${c} ${ja ? 'ja' : ''} ${ag ? 'ag' : ''} ${x.opc ? 'opc' : ''}"${a ? ` data-a="${esc(a)}"` : ''}><time>${hm(x.ini)}${x.fim > x.ini && x.tipo !== 'viagem' ? `<small>${hm(x.fim)}</small>` : ''}</time><i></i><span class="hr-c"><b>${esc(x.t)}</b>${s ? `<small>${s}</small>` : ''}</span></${g}>`;
 }
+// Ginásio sem hora fixa: uma linha sem horas, antes do primeiro tempo livre
+const linhaFlex = (f, ja) => `<button class="hr c-verde ${ja || f.feito ? 'ja' : ''}" data-a="ir|corpo"><time class="sh">${esc(f.q.replace(/^(de|à|ao) /, ''))}</time><i></i><span class="hr-c"><b>${esc(f.t)}</b><small>${f.feito ? 'Feito' : 'À hora que quiseres'}</small></span></button>`;
 function listaDia(ds) {
   const d = diaDe(ds), m = ds === hojeS() ? agoraMin() : null, ja = m == null ? [] : d.l.filter(x => x.fim <= m), antes = ja.length > 1 ? ja : [];
-  return `${d.topo.length ? `<div class="topo">${d.topo.map(t => `<span class="c-${COR[t.tipo]}">${esc(t.t)}</span>`).join('')}</div>` : ''}<div class="horas">${antes.length ? `<button class="passou" data-a="passado">${E.passado ? 'Esconder o que já passou' : `${antes.length} já ${antes.length === 1 ? 'passou' : 'passaram'}`}</button>` : ''}${d.l.filter(x => E.passado || !antes.includes(x)).map(x => linhaDia(x, ds, m)).join('')}</div>`;
+  return `${d.topo.length ? `<div class="topo">${d.topo.map(t => `<span class="c-${COR[t.tipo]}">${esc(t.t)}</span>`).join('')}</div>` : ''}<div class="horas">${antes.length ? `<button class="passou" data-a="passado">${E.passado ? 'Esconder o que já passou' : `${antes.length} já ${antes.length === 1 ? 'passou' : 'passaram'}`}</button>` : ''}${(v => { const i = d.flex ? Math.max(0, v.findIndex(x => x.tipo === 'livre')) : -1, o = v.map(x => linhaDia(x, ds, m)); if (i >= 0 && !(m != null && d.primeira && m >= d.primeira.ini && !E.passado)) o.splice(i, 0, linhaFlex(d.flex, m != null && d.primeira && m >= d.primeira.ini)); return o.join(''); })(d.l.filter(x => E.passado || !antes.includes(x)))}</div>`;
 }
 ACAO.passado = () => { E.passado = !E.passado; desenhar(); };
 const resumoDia = ds => { const d = diaDe(ds), v = d.l.find(x => x.sub === 'volta'); return d.escola ? `Sais às ${hm(d.l.find(x => x.sub === 'ida')?.ini ?? d.primeira.ini)}${v ? `, em casa às ${hm(v.fim)}` : ''}` : 'Sem aulas'; };
@@ -43,9 +45,10 @@ function agora() {
   const livre = { c: 'nada', r: `Livre até às ${hm(ate)}`, falta: dura(ate - m), seg };
   if (falta.length) return { ...livre, t: 'Prepara o dia de amanhã', s: `${falta.length === 1 ? 'Falta' : 'Faltam'}: ${falta.map(x => x.t.toLowerCase()).join(', ')}.` };
   const sl = sugestoes(h), jan = d.l.find(x => x.tipo === 'livre' && x.ini <= m && m < x.fim), l = jan && jan.sug ? [jan.sug, ...sl.filter(x => x.t !== jan.sug.t)] : sl;
+  if (d.flex && !d.flex.feito && ate - m >= 75 && (!d.primeira || m < d.primeira.ini)) l.unshift({ t: d.flex.t, s: `Hoje ${d.flex.q}, à hora que quiseres`, gin: true });
   const u = l.filter(x => !AFAZER[x.id]); if (!u.length) return { ...livre, t: 'Nada por fazer', s: 'Descansa.' };
   const x = u[(E.troca || 0) % u.length];
-  return { ...livre, t: x.t, s: x.s, b: [['Começar', `focar|${x.id || ''}|${x.t}`], ...(x.id ? [['Já está feito', 'feito|' + x.id]] : []), ...(u.length > 1 ? [['Outra coisa', 'trocar']] : [])] };
+  return { ...livre, t: x.t, s: x.s, b: [x.gin ? ['Registar treino', 'treino'] : ['Começar', `focar|${x.id || ''}|${x.t}`], ...(x.id ? [['Já está feito', 'feito|' + x.id]] : []), ...(u.length > 1 ? [['Outra coisa', 'trocar']] : [])] };
 }
 ACAO.trocar = () => { E.troca = (E.troca || 0) + 1; desenhar(); };
 function cartaoAgora() {
