@@ -10,8 +10,6 @@
 html{background:var(--fundo);overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
 html.preso{overflow:hidden}
 body{font:400 16px/1.35 var(--f);color:var(--tinta);background:var(--fundo);min-height:100vh;padding:0 max(var(--lado),env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--lado),env(safe-area-inset-left));-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-/* Ícone antigo no ecrã principal: a barra do iPad tem letras brancas por cima da página */
-body::before{content:"";position:fixed;z-index:30;inset:0 0 auto;height:env(safe-area-inset-top);background:rgba(0,0,0,.55);pointer-events:none}
 button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}b{font-weight:600}em{font-style:normal}small{font-size:14px;color:var(--sec)}
