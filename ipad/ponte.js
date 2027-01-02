@@ -1,6 +1,6 @@
 /* Ponte do hub do iPad.
-   A página é a mesma do PC (hub/pc/index.html). No PC, os pedidos /api/... vão para o servidor local (hub-pc.ps1);
-   aqui, esta ponte apanha-os e fala com o repositório privado pela API do GitHub.
+   A app (dados.js, app.js…) pede /api/..., com as mesmas rotas do hub do PC (hub-pc.ps1).
+   Aqui não há servidor: esta ponte apanha os pedidos e fala com o repositório privado pela API do GitHub.
    - Ler: pede a lista de ficheiros (com a "impressão digital" de cada um) e só descarrega os que mudaram.
      Fica uma cópia no iPad, para abrir sem rede.
    - Gravar: uma gravação de cada vez, e só se o ficheiro não tiver mudado noutro aparelho desde que esta página o leu.
@@ -266,11 +266,16 @@ const POST = {
     }
     await gravarTudo('dados/escola.json', t); return { ok: true };
   },
+  async tarefas(q, t) {
+    // Só existe no iPad: as tarefas soltas do dono (o Claude lê-as no /checkin e no /fecho)
+    const d = objeto(t); if (!Array.isArray(d.tarefas) || d.tarefas.some(x => !x.id || !x.txt || (x.data && !/^\d{4}-\d{2}-\d{2}$/.test(x.data)))) throw mau('tarefas inválidas');
+    await gravarTudo('dados/tarefas.json', t); return { ok: true };
+  },
   async tertulia(q, t) {
-    // A Tertúlia não está no iPad: daqui só passam as capturas (uma entrega marcada como feita)
+    // Daqui só passam as capturas: notas e entregas marcadas como feitas
     if (q.get('f') !== 'captura' || t.length > 5000 || !/^---\ntipo: captura\n/.test(t)) throw mau('captura inválida');
     const d = new Date(), nome = `captura-${diaDe(d)}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.md`;
-    await alterar('raw/hub/' + nome, () => t.replace('origem: hub-pc', 'origem: hub-ipad')); return { ok: true, nome };
+    await alterar('raw/hub/' + nome, () => t); return { ok: true, nome };
   },
 };
 window.fetch = async (alvo, op = {}) => {
@@ -319,7 +324,6 @@ function aviso(t) {
 let estado = 'ok';
 function rede(s) {
   if (s === 'chave') return quando(() => ligar('A chave do GitHub é inválida ou expirou. Cola uma nova.'));
-  if (estado !== s && document.querySelector('#ligado') && typeof window.estadoLigado === 'function') setTimeout(() => window.estadoLigado(true), 0);
   estado = s; document.documentElement.classList.toggle('ip-sem-rede', s === 'sem');
 }
 const quando = fn => document.readyState !== 'loading' ? fn() : addEventListener('DOMContentLoaded', fn, { once: true });
@@ -357,27 +361,6 @@ function ligar(erro, trocar) {
 }
 if (!cfg() || !cfg().token) quando(() => ligar());
 
-/* ---------- Toque: deslizar o dedo num gráfico faz o mesmo que passar o rato ---------- */
-let graf = null, ini = null, modo = '';
-const grafDe = e => { while (e && e !== document.body) { if (e.onmousemove) return e; e = e.parentElement; } return null; };
-const rato = (tipo, alvo, t) => alvo && alvo.dispatchEvent(new MouseEvent(tipo, { bubbles: tipo !== 'mouseleave', clientX: t ? t.clientX : 0, clientY: t ? t.clientY : 0 }));
-const largar = () => { if (graf) rato('mouseleave', graf); graf = null; };
-addEventListener('touchstart', e => {
-  const g = e.touches.length === 1 ? grafDe(e.target) : null; if (graf && g !== graf) largar();
-  graf = g; modo = ''; ini = e.touches[0]; if (g) rato('mousemove', e.target, ini);
-}, { passive: true });
-addEventListener('touchmove', e => {
-  if (!graf || modo === 'pagina') return; const t = e.touches[0];
-  // Para o lado lê o gráfico; para cima ou para baixo desliza a página
-  if (!modo) { const dx = Math.abs(t.clientX - ini.clientX), dy = Math.abs(t.clientY - ini.clientY); if (dx < 4 && dy < 4) return; modo = dy > dx ? 'pagina' : 'graf'; if (modo === 'pagina') return largar(); }
-  if (e.cancelable) e.preventDefault(); const a = document.elementFromPoint(t.clientX, t.clientY);
-  if (a && graf.contains(a)) rato('mousemove', a, t);
-}, { passive: false });
-addEventListener('touchcancel', largar);   // ao levantar o dedo o valor fica à vista; tocar noutro sítio esconde-o
-
-// Barra só com ícones: o fecho passa a ter uma lua, em vez da seta
-quando(() => { const u = document.querySelector('#b-fecho use'); if (u) u.setAttribute('href', '#i-lua'); });
-
 /* ---------- Arranque ---------- */
 if ('serviceWorker' in navigator) {
   const havia = !!navigator.serviceWorker.controller;
@@ -394,5 +377,5 @@ document.addEventListener('visibilitychange', () => {
   if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
 });
 addEventListener('online', () => window.carregar && window.carregar());
-window.HUB = { recibo, aviso, estado: () => estado };
+window.HUB = { recibo, aviso, estado: () => estado, trocarChave: () => ligar('', true) };
 })();
