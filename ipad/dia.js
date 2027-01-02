@@ -140,7 +140,7 @@ ACAO.supl = v => { const [ds, k] = v.split('|'), on = !diaAl(docAlim(), ds)[k]; 
 function cartaoNumeros() {
   const n = noites().slice(-1)[0], s = disponivel(), nova = n && n.data === hojeC();
   const c = (t, v, x, a, cl) => `<button data-a="${a}"><small>${t}</small><b class="${cl || ''}">${v}</b><span>${x}</span></button>`;
-  return `<section class="cartao nums">${c('Sono', n ? dura(n.h * 60) : '–', n ? nova ? `deitar às ${n.deitar}` : `noite de ${curta(n.data)}` : '', 'ir|corpo')}${c('Recuperação', n && n.rec != null ? `${Math.round(n.rec)}%` : '–', n && n.rec != null ? zona(n.rec).t.split(/[,:]| para /)[0] : '', 'ir|corpo', n && n.rec != null ? 't-' + zona(n.rec).c : '')}${c('Saldo', eur(s), subscricoes()[0] ? `${esc(subscricoes()[0].nome)} ${quando(subscricoes()[0].q)}` : '', 'ir|dinheiro')}</section>`;
+  return `<section class="cartao nums">${c('Sono', n ? dura(n.h * 60) : '–', n ? nova ? `deitar às ${n.deitar}` : `noite de ${curta(n.data)}` : '', 'ir|corpo')}${c('Recuperação', n && n.rec != null ? `${Math.round(n.rec)}%` : '–', n && n.rec != null ? zona(n.rec).t.split(/[,:]| para /)[0] : '', 'ir|corpo', n && n.rec != null ? 't-' + zona(n.rec).c : '')}${c('Saldo', eur(s), (p => p ? `${p.ent ? '+ ' : ''}${esc(p.t)} ${quando(p.ds)}` : '')(previsto(mais(hojeC(), 30)).find(p => !p.atraso)), 'ir|dinheiro')}</section>`;
 }
 function cartaoProximos() {
   const l = proximosDias(5);

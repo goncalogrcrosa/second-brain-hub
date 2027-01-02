@@ -7,7 +7,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pad = n => String(n).padStart(2, '0');
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
 const r2 = x => Math.round(x * 100) / 100;
-const eur = v => v == null ? '–' : v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+const eur = v => v == null ? '–' : v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0').replace('-', '−') + '\u00a0€';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -36,7 +36,7 @@ const SEM_BOM = t => t.replace(/^\uFEFF/, '');
 const FICH = {
   sono: 'dados/whoop/sono.csv', rec: 'dados/whoop/recuperacao.csv', treinos: 'dados/whoop/treinos.csv', corpoW: 'dados/whoop/corpo.csv', estado: 'dados/whoop/estado.md', whoopHoje: 'dados/whoop/hoje.md',
   gin: 'dados/corpo/ginasio.json', alim: 'dados/corpo/alimentacao.json', cp: 'dados/cp.json', tarefas: 'dados/tarefas.json', planos: 'dados/planos.json',
-  fin: 'dados/financas/resumo.json', movs: 'dados/financas/movimentos.csv', saldoBase: 'dados/financas/saldo-base.json', cash: 'dados/financas/cash.json', subs: 'wiki/financas/subscricoes.md',
+  fin: 'dados/financas/resumo.json', movs: 'dados/financas/movimentos.csv', saldoBase: 'dados/financas/saldo-base.json', cash: 'dados/financas/cash.json', previsto: 'dados/financas/previsto.json', subs: 'wiki/financas/subscricoes.md',
   agenda: 'dados/agenda.json', escola: 'dados/escola.json', entregas: 'wiki/escola/entregas.md', horario: 'wiki/escola/horario.md', avisos: 'wiki/escola/avisos.md',
   semana: 'wiki/eu/semana-tipo.md', transportes: 'wiki/eu/transportes.md', tertulia: 'wiki/mente/tertulia.md', agora: 'memoria/agora.md',
 };
@@ -66,8 +66,8 @@ const semLinks = t => String(t).replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, (m, a, 
 /* ---------- Gravar ----------
    A mudança aparece logo no ecrã; por trás lê-se a versão mais recente, aplica-se a mesma mudança e grava-se.
    Por isso fn tem de dar o mesmo resultado se correr duas vezes (pôr um valor, nunca "somar mais um"). */
-const ROTAS = { escola: ['/api/escola', 2], gin: ['/api/corpo?f=ginasio', 1], alim: ['/api/corpo?f=alimentacao', 1], cp: ['/api/corpo?f=cp', 1], tarefas: ['/api/tarefas', 1], planos: ['/api/planos', 1] };
-const VAZIO = { gin: { versao: 1, treinos: [] }, alim: { versao: 1, dias: {}, peso: [] }, cp: { versao: 1, passes: [] }, tarefas: { versao: 1, tarefas: [] }, planos: { versao: 1, semana: {}, dias: {} } };
+const ROTAS = { escola: ['/api/escola', 2], gin: ['/api/corpo?f=ginasio', 1], alim: ['/api/corpo?f=alimentacao', 1], cp: ['/api/corpo?f=cp', 1], tarefas: ['/api/tarefas', 1], planos: ['/api/planos', 1], previsto: ['/api/previsto', 1] };
+const VAZIO = { gin: { versao: 1, treinos: [] }, alim: { versao: 1, dias: {}, peso: [] }, cp: { versao: 1, passes: [] }, tarefas: { versao: 1, tarefas: [] }, planos: { versao: 1, semana: {}, dias: {} }, previsto: { versao: 1, itens: [] } };
 const post = async (url, corpo, tipo) => { const r = await fetch(url, { method: 'POST', body: tipo ? corpo : JSON.stringify(corpo || {}) }); if (!r.ok) throw new Error(await r.text()); return r.json(); };
 let vez = Promise.resolve();
 async function gravar(k, fn) {
@@ -297,9 +297,10 @@ const descMov = m => semMarca(m.nota) || (m.ent ? 'Entrada' : nomeCat(m.cat));
 const subscricoes = () => uma('subs', () => { const h = hojeS(); return seccao(D.subs, 'Tabela').split('\n').filter(l => /^\| (?!Nome|---)/.test(l)).map(l => {
   const c = l.split('|').map(x => x.trim()), d = +c[3], noMes = ym => `${ym}-${pad(Math.min(d, new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate()))}`, seg = ym => mais(ym + '-28', 7).slice(0, 7);
   const de = c[1].match(/desde (\d{1,2}) (\w{3}) (\d{4})/), ini = de ? `${de[3]}-${pad(MESES.indexOf(de[2]) + 1)}-${pad(de[1])}` : h; let q = noMes(h.slice(0, 7)); while (q < h || q < ini) q = noMes(seg(q.slice(0, 7)));
-  return { completo: c[1], nome: c[1].split(' (')[0], valor: num(c[2]), dia: d, cat: c[4] || 'subscricoes', debito: c[5] === 'sim', q };
+  return { completo: c[1], nome: c[1].split(' (')[0], valor: num(c[2]), dia: d, cat: c[4] || 'subscricoes', debito: c[5] === 'sim', q, ini: de ? ini : '' };
 }).filter(s => s.valor && s.dia).sort((a, b) => a.q.localeCompare(b.q)); });
-const disponivel = () => { const f = json('fin'); return f ? f.saldo.disponivel : null; };
+// O mesmo cálculo do resumo.json, feito aqui para mudar logo quando o dono mexe (a nuvem demora cerca de 1 min)
+const disponivel = () => { const s = serieSaldo(), b = json('saldoBase'), f = json('fin'); return b ? s.filter(x => x.t > b.data).pop()?.v ?? b.disponivel : f ? f.saldo.disponivel : null; };
 // Saldo ao longo do tempo: parte do saldo que o dono confirmou e anda para trás e para a frente com os movimentos
 const serieSaldo = () => uma('serie', () => {
   const b = json('saldoBase'); if (!b) return [];
@@ -311,3 +312,38 @@ const serieSaldo = () => uma('serie', () => {
   for (const m of ms.filter(m => m.data > b.data)) { if (!m.ent) { const k = falta.findIndex(x => Math.abs(x - m.v) < .005); if (k >= 0) { falta.splice(k, 1); continue; } } s = r2(m.ent ? s + m.v : s - m.v); ev.push({ t: m.data, v: s }); }
   return ev;
 });
+// Movimento escrito à mão que depois também chegou do banco: mesmo valor, até 2 dias
+const repetido = m => /^manual-/.test(m.id) && movimentos().some(x => /^gh/.test(x.id) && x.ent === m.ent && Math.abs(x.v - m.v) < .005 && Math.abs(difDias(x.data, m.data)) <= 2);
+
+/* ---------- Planeado (dados/financas/previsto.json) ----------
+   itens[]: { id, tipo, t, valor, data, repete: nao|semana|mes, ate, cat, criado, feitos: { AAAA-MM-DD: 'sim' | 'nao' } } */
+const docPrev = () => (json('previsto') || {}).itens || [];
+const noMes = (ym, d) => `${ym}-${pad(Math.min(d, new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate()))}`;
+const mesSeg = (ym, n = 1) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1); return dia(d).slice(0, 7); };
+const fimMes = n => { const ym = mesSeg(hojeC().slice(0, 7), n); return noMes(ym, 31); };
+function vezes(x, de, ate) {
+  const o = [], fim = x.ate && x.ate < ate ? x.ate : ate; if (x.repete === 'nao') return x.data >= de && x.data <= fim ? [x.data] : [];
+  for (let i = 0, ds = x.data; ds <= fim && i < 600; i++, ds = x.repete === 'semana' ? mais(x.data, 7 * i) : noMes(mesSeg(x.data.slice(0, 7), i), +x.data.slice(8))) if (ds >= de) o.push(ds);
+  return o.filter((d, i) => o.indexOf(d) === i);
+}
+// O que falta entrar e sair até "ate", por ordem: planeado e subscrições. O que já chegou do banco com o mesmo valor não conta outra vez
+function previsto(ate) {
+  return uma('prev:' + ate, () => {
+    const h = hojeC(), usados = new Set(), l = [];
+    docPrev().forEach(x => vezes(x, mais(h, -14), ate).forEach(ds => { if (!(x.feitos || {})[ds]) l.push({ k: 'prev', x, ds, t: x.t, v: x.valor, ent: x.tipo === 'entrada', a: `prev|${x.id}|${ds}`, criado: x.criado || '', antes: 3, depois: 14 }); }));
+    subscricoes().forEach(s => { for (let ym = mesSeg(h.slice(0, 7), -1); ym <= ate.slice(0, 7); ym = mesSeg(ym)) { const ds = noMes(ym, s.dia); if (ds >= mais(h, -5) && ds <= ate && ds >= s.ini) l.push({ k: 'sub', x: s, ds, t: s.nome, v: s.valor, ent: false, a: 'sub|' + s.completo, criado: '', antes: 3, depois: 5 }); } });
+    const ms = [...movimentos()].reverse();
+    return l.sort((a, b) => a.ds.localeCompare(b.ds)).filter(p => {
+      const m = ms.find(m => { const n = difDias(p.ds, m.data); return !usados.has(m.id) && m.ent === p.ent && Math.abs(m.v - p.v) < .005 && m.data >= p.criado.slice(0, m.data.length) && n >= -p.antes && n <= p.depois; });
+      if (m) usados.add(m.id); return !m;
+    }).map(p => ({ ...p, atraso: p.ds < h }));
+  });
+}
+// Saldo previsto: o de hoje mais o que falta. O que está atrasado conta como se fosse hoje
+function projecao(ate) {
+  const h = hojeC(), l = previsto(ate), pts = [{ ds: h, v: disponivel() || 0 }]; let s = pts[0].v, ent = 0, sai = 0;
+  l.forEach(p => { s = r2(p.ent ? s + p.v : s - p.v); if (p.ent) ent = r2(ent + p.v); else sai = r2(sai + p.v); pts.push({ ds: p.ds < h ? h : p.ds, v: s }); });
+  // Mínimo no fim de cada dia, para a ordem dentro do mesmo dia não contar
+  const fim = Object.values(Object.fromEntries(pts.map(p => [p.ds, p]))), min = fim.reduce((a, p) => p.v < a.v ? p : a);
+  return { l, pts: fim, fim: s, ent, sai, min, falta: fim.find(p => p.v < 0) || null };
+}

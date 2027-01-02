@@ -243,12 +243,48 @@ const POST = {
     });
     return { ok: true };
   },
+  async manual(q, t) {
+    // Movimentos escritos à mão pelo dono (id manual-…). Os do banco não passam por aqui: o valor da notificação nunca muda
+    const d = objeto(t), novo = !d.id, v = Math.round(Number(d.valor) * 100) / 100, cat = String(d.categoria ?? ''), nota = umaLinha(d.nota);
+    if (!novo && !/^manual-[A-Za-z0-9-]{1,40}$/.test(d.id)) throw mau('só se mudam aqui os movimentos escritos à mão');
+    if (!d.apagar && (!/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/.test(d.data) || !['entrada', 'saida'].includes(d.tipo) || !(v > 0 && v <= 100000) || (cat && !/^[a-z-]{2,30}$/.test(cat)) || nota.length > 120)) throw mau('dados inválidos');
+    await alterar('dados/financas/movimentos.csv', csv => {
+      if (!csv) throw new Erro(404, 'não encontrei os movimentos');
+      const ls = csv.split('\n'), cr = ls[0].endsWith('\r') ? '\r' : '', cab = partirCSV(semBOM(ls[0]).replace(/\r$/, '')), col = ['id', 'data', 'tipo', 'valor', 'categoria', 'nota', 'recibo'];
+      if (col.some(c => !cab.includes(c))) throw mau('o ficheiro dos movimentos mudou de formato');
+      const linhaDe = l => Object.fromEntries(partirCSV(l.replace(/\r$/, '')).map((x, i) => [cab[i], x])), ids = ls.slice(1).filter(l => l.trim()).map(l => linhaDe(l).id);
+      const escreve = o => cab.map(c => celCSV(o[c] ?? '')).join(',') + cr, campos = { data: d.data, tipo: d.tipo, valor: v.toFixed(2), categoria: cat, nota };
+      if (novo) {
+        const base = `manual-${d.data.replace(/\D/g, '')}-${v.toFixed(2).replace('.', '')}`; let id = base, n = 2; while (ids.includes(id)) id = `${base}-${n++}`;
+        while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
+        ls.push(escreve({ id, ...campos }), '');
+      } else {
+        const k = ls.findIndex((l, i) => i && l.trim() && linhaDe(l).id === d.id); if (k < 0) throw new Erro(404, 'movimento não existe');
+        if (d.apagar) ls.splice(k, 1); else ls[k] = escreve({ ...linhaDe(ls[k]), ...campos });
+      }
+      return ls.join('\n');
+    });
+    return { ok: true };
+  },
+  async saldo(q, t) {
+    // Novo saldo base, dito pelo dono (o mesmo formato do financas-sync.ps1). Os totais refazem-se na nuvem
+    const d = objeto(t), v = x => Math.round(Number(x) * 100) / 100, disp = v(d.disponivel), aut = v(d.autorizado ?? d.disponivel);
+    if (!(disp >= 0 && disp <= 100000) || !(aut >= disp && aut <= 100000)) throw mau('saldo inválido');
+    await alterar('dados/financas/saldo-base.json', () => JSON.stringify({ data: agora().slice(0, 16), disponivel: disp, autorizado: aut, pendentes: aut > disp ? [v(aut - disp)] : [], nota: 'Saldo dado pelo dono. pendentes = debitos ja descontados no disponivel mas ainda sem notificacao; quando a notificacao chegar, nao se descontam outra vez.' }, null, 4) + '\n');
+    return { ok: true };
+  },
+  async previsto(q, t) {
+    // Só existe no iPad: entradas e gastos planeados pelo dono
+    const d = objeto(t), D8 = /^\d{4}-\d{2}-\d{2}$/;
+    if (!Array.isArray(d.itens) || d.itens.length > 200 || d.itens.some(x => !x.id || !x.t || !['entrada', 'saida'].includes(x.tipo) || !(x.valor > 0 && x.valor <= 100000) || !D8.test(x.data) || (x.ate && !D8.test(x.ate)) || !['nao', 'semana', 'mes'].includes(x.repete))) throw mau('planeado inválido');
+    await gravarTudo('dados/financas/previsto.json', t); return { ok: true };
+  },
   async cash(q, t) {
-    const v = Math.round(parseFloat(String(objeto(t).valor).replace(',', '.')) * 100) / 100;
+    const v = Math.round(parseFloat(String(objeto(t).valor).replace(',', '.')) * 100) / 100, nota = umaLinha(objeto(t).nota).slice(0, 120);
     if (!(v >= 0 && v <= 100000)) throw mau('valor inválido');
     await alterar('dados/financas/cash.json', j => {
       const h = j ? [].concat(JSON.parse(semBOM(j)).historico || []) : [], a = agora();
-      return JSON.stringify({ valor: v, atualizado: a, historico: [...h, { data: a, valor: v }] }, null, 2) + '\n';
+      return JSON.stringify({ valor: v, atualizado: a, historico: [...h, { data: a, valor: v, ...(nota ? { nota } : {}) }] }, null, 2) + '\n';
     });
     return { ok: true, valor: v };
   },
