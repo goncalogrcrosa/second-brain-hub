@@ -10,7 +10,7 @@ const ICO = {
   cartao: '<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M3 10h18"/>', relogio: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', sino: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', sinc: '<path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/>', recibo: '<path d="M6 3.500h12v17l-2.500-1.500-2 1.500-1.500-1.500-1.500 1.500-2-1.500L6 20.500zM9 8.500h6M9 12h6"/>', agua: '<path d="M12 3c3 4 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 3-7 6-11z"/>', nota: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
-const COR = { aula: 'azul', ginasio: 'verde', viagem: 'cinza', fecho: 'indigo', rotina: 'indigo', outro: 'laranja', feriado: 'vermelho', livre: 'nada' };
+const COR = { aula: 'azul', ginasio: 'verde', viagem: 'cinza', fecho: 'indigo', rotina: 'indigo', plano: 'roxo', outro: 'laranja', feriado: 'vermelho', livre: 'nada' };
 
 /* ---------- Desenhar ---------- */
 function desenhar() {

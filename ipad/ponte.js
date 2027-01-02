@@ -271,6 +271,12 @@ const POST = {
     const d = objeto(t); if (!Array.isArray(d.tarefas) || d.tarefas.some(x => !x.id || !x.txt || (x.data && !/^\d{4}-\d{2}-\d{2}$/.test(x.data)))) throw mau('tarefas inválidas');
     await gravarTudo('dados/tarefas.json', t); return { ok: true };
   },
+  async planos(q, t) {
+    // Só existe no iPad: o plano de cada dia (com quem vai, transportes, ginásio, tempos livres)
+    const d = objeto(t), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (!obj(d.dias) || !obj(d.semana) || Object.keys(d.dias).some(k => !/^\d{4}-\d{2}-\d{2}$/.test(k)) || Object.keys(d.semana).some(k => !/^[0-6]$/.test(k))) throw mau('plano inválido');
+    await gravarTudo('dados/planos.json', t); return { ok: true };
+  },
   async tertulia(q, t) {
     // Daqui só passam as capturas: notas e entregas marcadas como feitas
     if (q.get('f') !== 'captura' || t.length > 5000 || !/^---\ntipo: captura\n/.test(t)) throw mau('captura inválida');

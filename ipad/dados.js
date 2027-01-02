@@ -35,7 +35,7 @@ function quando(ds) { const n = difDias(hojeS(), ds); return n === 0 ? 'hoje' : 
 const SEM_BOM = t => t.replace(/^\uFEFF/, '');
 const FICH = {
   sono: 'dados/whoop/sono.csv', rec: 'dados/whoop/recuperacao.csv', treinos: 'dados/whoop/treinos.csv', corpoW: 'dados/whoop/corpo.csv', estado: 'dados/whoop/estado.md', whoopHoje: 'dados/whoop/hoje.md',
-  gin: 'dados/corpo/ginasio.json', alim: 'dados/corpo/alimentacao.json', cp: 'dados/cp.json', tarefas: 'dados/tarefas.json',
+  gin: 'dados/corpo/ginasio.json', alim: 'dados/corpo/alimentacao.json', cp: 'dados/cp.json', tarefas: 'dados/tarefas.json', planos: 'dados/planos.json',
   fin: 'dados/financas/resumo.json', movs: 'dados/financas/movimentos.csv', saldoBase: 'dados/financas/saldo-base.json', cash: 'dados/financas/cash.json', subs: 'wiki/financas/subscricoes.md',
   agenda: 'dados/agenda.json', escola: 'dados/escola.json', entregas: 'wiki/escola/entregas.md', horario: 'wiki/escola/horario.md', avisos: 'wiki/escola/avisos.md',
   semana: 'wiki/eu/semana-tipo.md', transportes: 'wiki/eu/transportes.md', tertulia: 'wiki/mente/tertulia.md', agora: 'memoria/agora.md',
@@ -66,8 +66,8 @@ const semLinks = t => String(t).replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, (m, a, 
 /* ---------- Gravar ----------
    A mudança aparece logo no ecrã; por trás lê-se a versão mais recente, aplica-se a mesma mudança e grava-se.
    Por isso fn tem de dar o mesmo resultado se correr duas vezes (pôr um valor, nunca "somar mais um"). */
-const ROTAS = { escola: ['/api/escola', 2], gin: ['/api/corpo?f=ginasio', 1], alim: ['/api/corpo?f=alimentacao', 1], cp: ['/api/corpo?f=cp', 1], tarefas: ['/api/tarefas', 1] };
-const VAZIO = { gin: { versao: 1, treinos: [] }, alim: { versao: 1, dias: {}, peso: [] }, cp: { versao: 1, passes: [] }, tarefas: { versao: 1, tarefas: [] } };
+const ROTAS = { escola: ['/api/escola', 2], gin: ['/api/corpo?f=ginasio', 1], alim: ['/api/corpo?f=alimentacao', 1], cp: ['/api/corpo?f=cp', 1], tarefas: ['/api/tarefas', 1], planos: ['/api/planos', 1] };
+const VAZIO = { gin: { versao: 1, treinos: [] }, alim: { versao: 1, dias: {}, peso: [] }, cp: { versao: 1, passes: [] }, tarefas: { versao: 1, tarefas: [] }, planos: { versao: 1, semana: {}, dias: {} } };
 const post = async (url, corpo, tipo) => { const r = await fetch(url, { method: 'POST', body: tipo ? corpo : JSON.stringify(corpo || {}) }); if (!r.ok) throw new Error(await r.text()); return r.json(); };
 let vez = Promise.resolve();
 async function gravar(k, fn) {
@@ -157,14 +157,23 @@ const avisosPorVer = () => { const v = guardados('esc-vistos'), e = entregas(); 
    tipo: aula, ginasio, viagem, livre, rotina, outro */
 function linhaSemana(nome, ds) { const l = (D.semana || '').split('\n').find(l => l.startsWith('| ' + nome)); return l ? (l.split('|')[dd(ds).getDay() + 1] || '') : ''; }
 const horas = t => [...String(t).matchAll(/(\d{1,2}:\d{2})/g)].map(m => min(m[1]));
-const comCarro = ds => localStorage.getItem('carro') === ds;
-const horaCarro = () => { const m = (D.semana || '').match(/saída é às (\d{1,2}:\d{2})/); return m ? min(m[1]) : null; };
+// Tabelas da wiki: cada linha em células, sem negritos
+const tabela = md => (md || '').split('\n').filter(l => /^\|/.test(l) && !/^\|[\s:|-]+$/.test(l)).slice(1).map(l => l.split('|').slice(1, -1).map(c => semLinks(c).trim()));
+// Com quem vai: [{k, nome, acordar, sai, carro}] (semana-tipo). Transportes: [{h, ini, fim, nome, comboio, pref, fila}]
+const comQuem = () => uma('cq', () => tabela(seccao(D.semana, 'Com quem vou')).map(c => ({ k: c[0].toLowerCase(), nome: c[0], acordar: min(c[1]), sai: min(c[2]), carro: /^carro/i.test(c[3]) })));
+const transportes = s => uma('tr:' + s, () => tabela(seccao(D.transportes, s)).filter(c => /^\d/.test(c[0])).map(c => { const f = (c[3] || '').match(/fila às (\d{1,2}:\d{2})/); return { h: c[0], ini: min(c[0]), fim: min(c[1].replace('~', '')), nome: c[2].replace(/\s*\(.*/, ''), comboio: /comboio/i.test(c[2]), pref: /⭐/.test(c[3] || ''), fila: f ? min(f[1]) : null }; }));
+/* ---------- O plano do dia (dados/planos.json) ----------
+   dias[AAAA-MM-DD] e semana[dia da semana] (o que se repete): { com, ida, volta, gin: 'nao' | {ini, fim}, duv: true | false, blocos: [{id, ini, fim, t, ref}] }. Horas em 'H:MM'. */
+const docPlan = () => { const d = json('planos') || {}; return { semana: d.semana || {}, dias: d.dias || {} }; };
+const planoDe = ds => ({ ...(docPlan().semana[dd(ds).getDay()] || {}), ...(docPlan().dias[ds] || {}) });
+const mudarPlano = (ds, x) => gravar('planos', d => { d.dias = d.dias || {}; d.semana = d.semana || {}; const p = d.dias[ds] = { ...(d.dias[ds] || {}), ...x }; Object.keys(p).forEach(k => { if (p[k] === undefined) delete p[k]; }); if (!Object.keys(p).length) delete d.dias[ds]; });
+const choca = (a, b) => a.ini < b.fim && b.ini < a.fim;
 const eventos = () => uma('evs', () => ((json('agenda') || {}).eventos || []).map(e => { const todo = !!e.dia || !/T/.test(e.i), a = todo ? null : new Date(e.i), b = todo ? null : new Date(e.f);
   const ds = todo ? e.i.slice(0, 10) : dia(a), ini = todo ? 0 : a.getHours() * 60 + a.getMinutes();
   return { ds, ate: todo ? mais(e.f, -1) : ds, todo, ini, fim: todo ? 0 : ini + Math.round((b - a) / 6e4), c: e.c, bruto: e.t, t: semEmoji(e.t).replace(/\s*\(\/\w+\)/, '').trim() }; }));
-function diaDe(ds) { return uma('dia:' + ds + comCarro(ds), () => montarDia(ds)); }
+function diaDe(ds) { return uma('dia:' + ds, () => montarDia(ds)); }
 function montarDia(ds) {
-  const ag = json('agenda'), cobre = ag && ds >= ag.gerado.slice(0, 10) && ds <= mais(ag.gerado, 31), evs = eventos().filter(e => e.ds <= ds && e.ate >= ds), hor = aulasHorario(ds), l = [], topo = [], semHora = linhaSemana('Ginásio', ds).match(/^\s*(.+?),? sem hora fixa/i);
+  const ag = json('agenda'), cobre = ag && ds >= ag.gerado.slice(0, 10) && ds <= mais(ag.gerado, 31), evs = eventos().filter(e => e.ds <= ds && e.ate >= ds), hor = aulasHorario(ds), l = [], topo = [], pl = planoDe(ds), pg = pl.gin && pl.gin !== 'nao' ? { ini: min(pl.gin.ini), fim: min(pl.gin.fim) } : null, semHora = linhaSemana('Ginásio', ds).match(/^\s*(.+?),? sem hora fixa/i);
   let flex = null; // ginásio sem hora fixa (semana-tipo): não ocupa horas, fica à parte
   const eAula = e => e.c === 'escola' && !e.todo && e.t.match(/^([A-Z]{2,4}(?:-A)?) · (.+)$/);
   const nova = a => { const t = docEsc().avaliacoes.find(x => x.data === ds && x.disc === a.disc && !a.opc); l.push({ tipo: 'aula', ini: a.ini, fim: a.fim, disc: a.disc, t: nomeD(a.disc), s: a.opc ? 'Aula de dúvidas, voluntária' : sala(a.sala), opc: a.opc, teste: t ? t.tipo : '' }); };
@@ -172,6 +181,7 @@ function montarDia(ds) {
   else hor.forEach(nova);
   evs.forEach(e => { if (eAula(e)) return;
     if (e.todo) { if (e.c === 'feriado') topo.push({ t: e.t, tipo: 'feriado' }); else if (!/📌|📝/u.test(e.bruto)) topo.push({ t: e.t, tipo: 'outro' }); return; }
+    if (/ginásio/i.test(e.t) && pl.gin) return;   // o plano manda
     if (/ginásio/i.test(e.t) && semHora) { flex = { tipo: 'ginasio', t: 'Ginásio', q: semHora[1].toLowerCase(), feito: treinos().some(t => t.gin && t.data === ds) }; return; }
     if (/ginásio/i.test(e.t)) return l.push({ tipo: 'ginasio', ini: e.ini, fim: e.fim, t: 'Ginásio', s: '' });
     if (/^fecho do dia/i.test(e.t)) return l.push({ tipo: 'fecho', ini: e.ini, fim: e.fim, t: 'Fecho do dia', s: 'Telemóvel fora do quarto' });
@@ -180,26 +190,42 @@ function montarDia(ds) {
   entregas().filter(x => x.data === ds).forEach(x => topo.push({ t: `Entregar: ${x.t}`, tipo: 'aula', disc: x.disc }));
   if (!l.some(x => x.tipo === 'fecho')) { const f = [5, 6].includes(dd(ds).getDay()) ? 1425 : 1305; l.push({ tipo: 'fecho', ini: f, fim: f + 15, t: 'Fecho do dia', s: 'Telemóvel fora do quarto' }); }
 
-  const fixas = l.filter(x => (x.tipo === 'aula' && !x.opc) || x.tipo === 'ginasio').sort((a, b) => a.ini - b.ini), escola = l.some(x => x.tipo === 'aula' && !x.opc);
-  let chegada = null, volta = null, casa = null;
+  if (pg) l.push({ tipo: 'ginasio', ...pg, t: 'Ginásio', s: '' });
+  // Aula voluntária: sai se o dono disse que não vai, ou se marcou outra coisa por cima. Se disse que vai, conta como as outras
+  const duv = l.find(x => x.opc) || null; if (duv) { duv.vai = pl.duv === true; if (pl.duv === false || (!duv.vai && [pg, ...(pl.blocos || []).map(b => ({ ini: min(b.ini), fim: min(b.fim) }))].some(x => x && choca(x, duv)))) l.splice(l.indexOf(duv), 1); }
+  const fixas = l.filter(x => (x.tipo === 'aula' && (!x.opc || x.vai)) || x.tipo === 'ginasio').sort((a, b) => a.ini - b.ini), escola = l.some(x => x.tipo === 'aula' && !x.opc), aulas = l.filter(x => x.tipo === 'aula' && !x.opc);
+  let chegada = null, volta = null, casa = null, idas = [], voltas = [], com = null;
+  const jan = [], fecho = l.find(x => x.tipo === 'fecho').ini;   // janelas: [{ini, fim, onde}]
   if (escola) {
-    const carro = comCarro(ds) && horaCarro(), sai = carro || horas(linhaSemana('Saída de casa', ds))[0], ult = Math.max(...fixas.map(x => x.fim));
-    chegada = carro ? Math.min(fixas[0].ini - 5, carro + 45) : horas(linhaSemana('Chegada às', ds))[0];
-    if (sai != null) l.push({ tipo: 'viagem', sub: 'ida', ini: sai, fim: chegada || sai, t: 'Sair de casa', s: carro ? 'De carro' : ida(chegada) });
-    const vs = horas(linhaSemana('Autocarro de regresso', ds)), cs = horas(linhaSemana('Chegada a casa', ds)), i = Math.max(0, vs.findIndex(v => v >= ult));
-    volta = vs[i]; casa = cs[i] ?? cs[0];
-    if (volta != null) l.push({ tipo: 'viagem', sub: 'volta', ini: volta, fim: casa || volta, t: 'Autocarro para casa', s: casa ? `Em casa às ${hm(casa)}` : '', outras: vs.filter(v => v !== volta && v >= ult) });
-    // Tempos livres na escola: o que sobra entre a chegada e o autocarro
-    let m = chegada ?? fixas[0].ini; const fim = volta ?? ult;
-    for (const x of [...fixas, { ini: fim, fim }]) { if (x.ini - m >= 25) l.push({ tipo: 'livre', ini: m, fim: x.ini, t: `${dura(x.ini - m)} livres`, almoco: m <= 750 && x.ini >= 800 }); m = Math.max(m, x.fim); }
-  }
+    const prim = Math.min(...aulas.map(x => x.ini)), ult = Math.max(...fixas.map(x => x.fim)), q = comQuem();
+    com = q.find(x => x.k === pl.com) || q[0] || { acordar: null, sai: horas(linhaSemana('Saída de casa', ds))[0] ?? prim - 60, nome: '' };
+    idas = com.carro ? [] : transportes('Ida').filter(x => x.fim <= prim - 5 && x.ini > com.sai);
+    const t = idas.find(x => x.h === pl.ida) || idas.find(x => x.pref) || idas[0], quem = com.nome ? `Com ${com.k === 'mãe' ? 'a' : 'o'} ${com.k}` : '';
+    if (com.acordar != null) l.push({ tipo: 'rotina', sub: 'acordar', ini: com.acordar, fim: com.acordar, t: 'Acordar', s: '' });
+    if (t) {
+      const espera = (t.fila || t.ini) - com.sai - 20 >= 45; chegada = t.fim; if (espera) jan.push({ ini: com.sai + 20, fim: t.fila || t.ini, onde: `Antes do ${t.comboio ? 'comboio' : 'autocarro'}` });
+      l.push({ tipo: 'viagem', sub: 'ida', ini: com.sai, fim: espera ? com.sai + 20 : t.ini, t: 'Sair de casa', s: quem });
+      l.push({ tipo: 'viagem', sub: 'bus', ini: t.ini, fim: t.fim, t: `${t.comboio ? 'Comboio' : 'Autocarro'} das ${t.h}`, s: [t.comboio ? '' : t.nome, `chega às ${hm(t.fim)}`, t.fila ? `na fila às ${hm(t.fila)}` : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()), h: t.h });
+    } else { chegada = Math.min(prim - 5, com.sai + 45); l.push({ tipo: 'viagem', sub: 'ida', ini: com.sai, fim: chegada, t: 'Sair de casa', s: [quem, com.carro ? 'de carro' : ''].filter(Boolean).join(', ') }); }
+    voltas = transportes('Regresso').filter(x => x.ini >= ult);
+    const habitual = horas(linhaSemana('Autocarro de regresso', ds)), v = voltas.find(x => x.h === pl.volta) || voltas.find(x => habitual.includes(x.ini)) || voltas[0];
+    if (v) { volta = v.ini; casa = v.fim + 30; l.push({ tipo: 'viagem', sub: 'volta', ini: volta, fim: casa, t: `${v.comboio ? 'Comboio' : 'Autocarro'} para casa`, s: `Em casa às ${hm(casa)}`, h: v.h }); }
+    // Tempos livres: à espera do transporte, entre a chegada e o regresso, e em casa
+    jan.push({ ini: chegada, fim: volta ?? ult, onde: '' }); if (casa != null) jan.push({ ini: casa, fim: fecho, onde: 'Em casa' });
+  } else jan.push({ ini: 540, fim: fecho, onde: '' });
+  // O que o dono marcou nos tempos livres. O que já não cabe (o ginásio mudou de hora, por exemplo) fica em "fora", para ele ver
+  const fora = [], duros = [...fixas, ...l.filter(x => x.tipo === 'viagem')];
+  (pl.blocos || []).forEach(b => { const x = { tipo: 'plano', id: b.id, ini: min(b.ini), fim: min(b.fim), t: b.t, s: '', ref: b.ref || '' }; if (duros.some(f => choca(x, f))) fora.push(x); else l.push(x); });
+  const ocup = l.filter(x => x.tipo === 'plano' || fixas.includes(x) || (!escola && x.tipo === 'outro')).sort((a, b) => a.ini - b.ini), livresD = [];
+  jan.forEach(w => { let m = w.ini; for (const x of [...ocup.filter(x => choca(x, w)), { ini: w.fim, fim: w.fim }]) { if (x.ini - m >= 25) livresD.push({ tipo: 'livre', ini: m, fim: x.ini, onde: w.onde, t: `${dura(x.ini - m)} livres`, almoco: escola && m <= 750 && x.ini >= 800 }); m = Math.max(m, x.fim); } });
+  // Na lista do dia só entram os da escola; os de casa e os de dias sem aulas servem para planear
+  if (escola) l.push(...livresD.filter(x => x.onde !== 'Em casa'));
   l.sort((a, b) => a.ini - b.ini || (a.opc ? 1 : 0) - (b.opc ? 1 : 0));
   // Cada tempo livre leva uma sugestão: as janelas maiores ficam com o mais importante
-  const livres = l.filter(x => x.tipo === 'livre').sort((a, b) => (b.fim - b.ini) - (a.fim - a.ini)), c = sugestoes(ds);
+  const livres = l.filter(x => x.tipo === 'livre').sort((a, b) => (b.fim - b.ini) - (a.fim - a.ini)), c = sugestoes(ds).filter(x => !l.some(b => b.tipo === 'plano' && b.t === x.t));
   livres.forEach((x, i) => { x.sug = (x.fim - x.ini < 45 && c.find(y => y.leve)) || c[i % Math.max(1, c.length)] || null; });
-  return { ds, l, topo, flex, escola, chegada, volta, casa, primeira: escola ? fixas.find(x => x.tipo === 'aula') : null, fecho: l.find(x => x.tipo === 'fecho') };
+  return { ds, l, topo, flex, pl, com, idas, voltas, duv, fora, livres: livresD, fixas, ult: fixas.length ? Math.max(...fixas.map(x => x.fim)) : null, escola, chegada, volta, casa, primeira: escola ? fixas.find(x => x.tipo === 'aula') : null, fecho: l.find(x => x.tipo === 'fecho') };
 }
-const ida = ch => { const l = (D.transportes || '').split('\n').find(l => /^\| \*\*/.test(l) && l.includes('⭐')); if (!l) return ''; const c = l.split('|').map(x => x.replace(/\*/g, '').trim()); return `${c[3].replace(/\s*\(.*/, '')} às ${c[1]}, chega às ${c[2]}`; };
 
 // O que vale a pena fazer num tempo livre, do mais para o menos importante
 function prioridade(ds) {
